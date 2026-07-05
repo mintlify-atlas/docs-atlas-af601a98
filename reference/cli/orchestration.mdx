@@ -1,0 +1,410 @@
+---
+title: "ecc orchestration: Worktree and Control-Plane Commands"
+sidebarTitle: "orchestration"
+description: "Reference for ecc control-pane, ecc platform-audit, and orchestration scripts — the commands for managing multi-agent worktrees and the ECC2 operator control plane."
+---
+
+ECC's orchestration layer spans the `ecc control-pane` local dashboard, the `ecc platform-audit` readiness audit, multi-agent worktree scripts, and the security IOC scanner. These tools are aimed at operators running ECC in production multi-agent environments — coordinating parallel workers across git worktrees, monitoring platform health, and enforcing supply-chain integrity.
+
+---
+
+## `ecc control-pane`
+
+Launches the ECC2 operator control pane — a loopback-only HTTP server that serves a real-time dashboard of active sessions, worktree status, skill run metrics, install health, and the JIT work-item board. The server is DNS-rebinding-safe: it validates the `Host` header against a loopback allowlist and rejects requests from external origins.
+
+The binary is also available directly as `ecc-control-pane` (a named bin alias in `package.json`).
+
+### Usage
+
+```bash
+ecc control-pane [--host <address>] [--port <port>] [--db <ecc2.db>] \
+  [--state-db <state.db>] [--config <ecc2.toml>] [--query <text>] \
+  [--read-only] [--no-open]
+```
+
+### Flags
+
+<ParamField query="--host" type="string">
+  The local address to bind to. Defaults to `127.0.0.1`. Must be a loopback
+  address — the server rejects requests from non-loopback hostnames.
+</ParamField>
+
+<ParamField query="--port" type="number">
+  TCP port the server listens on. Defaults to `8765`.
+
+  ```bash
+  ecc control-pane --port 9000
+  ```
+</ParamField>
+
+<ParamField query="--db" type="string">
+  Path to the ECC2 primary database file. When omitted the default location
+  under the user's home directory is used.
+</ParamField>
+
+<ParamField query="--state-db" type="string">
+  Path to the ECC state-store SQLite database (work items, sessions, skill
+  runs). Defaults to the standard home-directory location.
+</ParamField>
+
+<ParamField query="--config" type="string">
+  Path to an `ecc2.toml` operator configuration file.
+</ParamField>
+
+<ParamField query="--query" type="string">
+  Pre-filter sessions displayed in the dashboard by a search query.
+</ParamField>
+
+<ParamField query="--read-only" type="flag">
+  Disable all action-execution endpoints. The dashboard becomes read-only —
+  useful in shared or CI environments. When not passed, actions are enabled for
+  the local loopback allowlist.
+</ParamField>
+
+<ParamField query="--no-open" type="flag">
+  Do not automatically open the browser after the server starts (macOS only).
+</ParamField>
+
+### Startup output
+
+```
+ECC Control Pane: http://127.0.0.1:8765
+ECC2 database: /Users/you/.ecc/ecc2.db
+ECC state database: /Users/you/.ecc/state.db
+Actions: enabled for local allowlist
+```
+
+Press `Ctrl-C` to shut down gracefully.
+
+### What the dashboard shows
+
+The control pane renders a live view of:
+
+- **Active sessions** — harness, adapter, state, repo root, worker count, and start time for all sessions currently in `active` state.
+- **Worktree status** — per-worker branch, worktree path, and agent state for multi-agent orchestration plans.
+- **Skill run metrics** — success/failure rates and recent run history across the state store window.
+- **Install health** — per-target install status, profile, module count, and source version.
+- **JIT work-item board** — linked Linear, GitHub, handoff, and manual work items with claim and move actions (when `--read-only` is not set).
+- **Proximity visualization** — an optional graph view of worker relationships (served at `/proximity`).
+
+### Example: start with a custom port
+
+```bash
+ecc control-pane --port 8765 --state-db ~/.ecc/state.db
+# → ECC Control Pane: http://127.0.0.1:8765
+```
+
+<Note>
+  The control pane is loopback-only by design. Do not expose it on a
+  non-loopback interface or behind a reverse proxy without additional
+  authentication, as it can execute actions against the local ECC state store.
+</Note>
+
+---
+
+## `ecc platform-audit`
+
+Performs an operator readiness audit across GitHub PR/issue queues, GitHub Discussions, roadmap evidence, release pipeline state, and security signals — surfacing whether the platform is ready to ship or needs attention before cutting a release.
+
+The underlying script (`scripts/platform-audit.js`) checks a configurable list of repositories (defaulting to `affaan-m/ECC`, `affaan-m/agentshield`, `affaan-m/JARVIS`, `ECC-Tools/ECC-Tools`, and `ECC-Tools/ECC-website`) and applies configurable pass/fail thresholds.
+
+### Usage
+
+```bash
+ecc platform-audit [--format text|json|markdown] [--write <path>] \
+  [--root <dir>] [--repo <owner/repo>] [--skip-github] \
+  [--max-open-prs <n>] [--max-open-issues <n>] [--max-dirty-files <n>] \
+  [--allow-untracked <path>] [--exit-code]
+```
+
+### Flags
+
+<ParamField query="--format" type="string">
+  Output format: `text` (default), `json`, or `markdown`. Aliases `--json` and
+  `--markdown` are also accepted.
+</ParamField>
+
+<ParamField query="--write" type="string">
+  Write JSON or Markdown output to a file. Requires `--json` or `--markdown`.
+</ParamField>
+
+<ParamField query="--root" type="string">
+  Repository root to inspect for local Git state (dirty files, etc.). Defaults
+  to the current working directory.
+</ParamField>
+
+<ParamField query="--repo" type="string">
+  GitHub repository to audit in `owner/repo` format. Repeatable. When omitted,
+  the default repository list is used.
+
+  ```bash
+  ecc platform-audit --repo affaan-m/ECC --repo ECC-Tools/ECC-Tools
+  ```
+</ParamField>
+
+<ParamField query="--skip-github" type="flag">
+  Skip live GitHub queue and discussion checks. Only local repository state
+  is inspected.
+</ParamField>
+
+<ParamField query="--max-open-prs" type="number">
+  Fail when open PR count is above this threshold. Default: `20`.
+</ParamField>
+
+<ParamField query="--max-open-issues" type="number">
+  Fail when open issue count is above this threshold. Default: `20`.
+</ParamField>
+
+<ParamField query="--max-dirty-files" type="number">
+  Fail when blocking dirty file count is above this threshold. Default: `0`.
+</ParamField>
+
+<ParamField query="--allow-untracked" type="string">
+  Ignore untracked files under the given path when evaluating dirty-file
+  thresholds. Repeatable.
+
+  ```bash
+  ecc platform-audit --allow-untracked docs/drafts/ --allow-untracked tmp/
+  ```
+</ParamField>
+
+<ParamField query="--use-env-github-token" type="flag">
+  Pass the `GITHUB_TOKEN` environment variable through to `gh` CLI invocations.
+</ParamField>
+
+<ParamField query="--exit-code" type="flag">
+  Return exit code `2` when the audit is not ready.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+```bash Standard audit
+ecc platform-audit
+```
+
+```bash JSON output
+ecc platform-audit --json
+```
+
+```bash Allow some untracked docs
+ecc platform-audit --json --allow-untracked docs/drafts/
+```
+
+```bash CI gate
+ecc platform-audit --exit-code
+```
+
+```bash Write Markdown report
+ecc platform-audit --markdown --write reports/platform-audit.md
+```
+</CodeGroup>
+
+---
+
+## `ecc security-ioc-scan`
+
+Scans dependency manifests (`package.json`, lockfiles), AI-tool configuration directories, and installed package payload paths for active supply-chain IOC (Indicators of Compromise) signatures. The embedded IOC database covers malicious package name/version combinations sourced from public security advisories.
+
+### Usage
+
+```bash
+ecc security-ioc-scan [--home] [--root <dir>] [--json]
+```
+
+### Flags
+
+<ParamField query="--home" type="flag">
+  Scan the user's home directory AI-tool configuration paths (e.g. `~/.claude/`,
+  `~/.opencode/`) in addition to the project root.
+
+  ```bash
+  ecc security-ioc-scan --home
+  ```
+</ParamField>
+
+### Examples
+
+```bash
+# Scan the current project
+ecc security-ioc-scan
+
+# Also scan home-directory AI-tool configs
+ecc security-ioc-scan --home
+```
+
+<Warning>
+  The IOC database bundled with `ecc-universal` reflects the supply-chain
+  incidents known at the time of the package release. Keep `ecc-universal`
+  up-to-date to get the latest IOC signatures.
+</Warning>
+
+---
+
+## `ecc uninstall`
+
+Removes all ECC-managed files recorded in install-state for the current context. Reads the install-state to know exactly which files to delete — only ECC-managed paths are touched.
+
+### Usage
+
+```bash
+ecc uninstall [--target <harness>] [--dry-run] [--json]
+```
+
+### Flags
+
+<ParamField query="--target" type="string">
+  Limit removal to a specific harness target. Repeatable. When omitted, all
+  discoverable install-state files in the current context are processed.
+
+  ```bash
+  ecc uninstall --target antigravity
+  ```
+</ParamField>
+
+<ParamField query="--dry-run" type="flag">
+  Preview which files would be removed without deleting anything. Always
+  recommended before a full uninstall.
+
+  ```bash
+  ecc uninstall --target antigravity --dry-run
+  ```
+</ParamField>
+
+<ParamField query="--json" type="flag">
+  Emit a machine-readable JSON uninstall result including planned or removed
+  paths and summary counts.
+</ParamField>
+
+### Output format
+
+```
+Uninstall summary:
+
+- claude-global
+  Status: OK
+  Install-state: /Users/you/.claude/install-state/ecc-install-state.json
+  Removed paths: 38
+
+Summary: checked=1, uninstalled=38, errors=0
+```
+
+<Warning>
+  `ecc uninstall` permanently removes ECC-managed files. Run with `--dry-run`
+  first to review what will be deleted. This operation cannot be undone without
+  re-running `ecc install`.
+</Warning>
+
+---
+
+## Orchestration Scripts
+
+In addition to the `ecc` CLI commands, `ecc-universal` ships several npm scripts that can be invoked directly for advanced multi-agent orchestration workflows.
+
+### `orchestrate:status`
+
+Inspect an orchestration session snapshot or plan file and emit a JSON status object via `scripts/orchestration-status.js`.
+
+```bash
+npm run orchestrate:status -- workflow-visual-proof
+npm run orchestrate:status -- .claude/plan/workflow-visual-proof.json
+npm run orchestrate:status -- .claude/plan/workflow-visual-proof.json --write /tmp/snapshot.json
+```
+
+```bash
+yarn orchestrate:status workflow-visual-proof
+```
+
+Usage pattern:
+```bash
+node scripts/orchestration-status.js <session-name|plan.json> [--write <output.json>]
+```
+
+### `orchestrate:tmux`
+
+Plan and optionally execute a multi-agent tmux worktree orchestration from a plan JSON file (`scripts/orchestrate-worktrees.js`). Without flags, prints a dry-run plan only.
+
+```bash
+npm run orchestrate:tmux -- plan.json
+npm run orchestrate:tmux -- plan.json --execute
+npm run orchestrate:tmux -- plan.json --write-only
+```
+
+The plan JSON supports placeholders in the `launcherCommand` field:
+
+| Placeholder | Value |
+|---|---|
+| `{worker_name}` | Human-readable worker label |
+| `{worker_slug}` | Slug-form worker identifier |
+| `{session_name}` | tmux session name |
+| `{repo_root}` | Absolute repository root path |
+| `{worktree_path}` | Absolute worktree path for the worker |
+| `{branch_name}` | Git branch name for the worker |
+| `{task_file}` | Path to the worker task file |
+| `{handoff_file}` | Path to the worker handoff file |
+| `{status_file}` | Path to the worker status file |
+
+### `dashboard`
+
+Launch the Python-based ECC operator dashboard (`ecc_dashboard.py`).
+
+```bash
+npm run dashboard
+# or
+yarn dashboard
+```
+
+### `dashboard:web`
+
+Launch the Node.js web dashboard (`scripts/dashboard-web.js`).
+
+```bash
+npm run dashboard:web
+# or
+yarn dashboard:web
+```
+
+---
+
+## Operator Workflow Example
+
+<Steps>
+  <Step title="Start the control pane">
+    Launch the ECC2 control pane server and open the dashboard in your browser.
+
+    ```bash
+    ecc control-pane --port 8765
+    # → ECC Control Pane: http://127.0.0.1:8765
+    ```
+  </Step>
+  <Step title="Run a platform audit">
+    Before starting a release cycle, confirm the platform is ready across all
+    tracked repositories.
+
+    ```bash
+    ecc platform-audit --markdown --write reports/platform-audit.md
+    ```
+  </Step>
+  <Step title="Inspect orchestration status">
+    Check the current state of an active multi-agent session from the
+    coordination plan.
+
+    ```bash
+    npm run orchestrate:status -- .claude/plan/my-feature.json
+    ```
+  </Step>
+  <Step title="Review loop health">
+    Confirm no workers are stuck in a stale wakeup or pending Bash call.
+
+    ```bash
+    ecc loop-status --json
+    ```
+  </Step>
+  <Step title="Scan for supply-chain IOCs">
+    Before merging or deploying, scan the dependency surface.
+
+    ```bash
+    ecc security-ioc-scan --home
+    ```
+  </Step>
+</Steps>

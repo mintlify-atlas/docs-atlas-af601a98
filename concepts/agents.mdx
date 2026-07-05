@@ -1,0 +1,218 @@
+---
+title: "Agent Definitions: Specialized AI Sub-Agents"
+sidebarTitle: "Agents"
+description: "ECC ships 67 specialized agent definitions — code reviewers, build resolvers, security auditors, and planners — that encode expert roles for sub-agent delegation."
+---
+
+When the orchestrator agent (your main Claude session) needs to perform a deep security audit, resolve a Rust borrow-checker failure, or plan a multi-phase architecture decision, spawning a generalist is inefficient. ECC ships 67 pre-built agent definitions that encode narrow expert roles — each one scoped to a specific domain, toolset, and behaviour — so the orchestrator can delegate with confidence and recover clean, focused outputs.
+
+## What Agent Definitions Are
+
+Agent definitions are `.md` files stored in `agents/` and installed to `~/.claude/agents/`. Each file encodes:
+
+- **Role and identity** — what the agent is and what it knows
+- **Behaviour and scope** — how it approaches tasks, what tools it may use
+- **Output contract** — what it produces and in what format
+- **Allowed permissions** — which tools, MCPs, and operations are in scope
+
+The harness loads an agent definition when the orchestrator delegates a task that matches its role. The sub-agent runs in its own context with only the tools it needs, then returns a structured summary — keeping the orchestrator's context window clean.
+
+<Note>
+Sub-agents exist to **save context** by returning summaries instead of dumping raw tool output into the orchestrator. Pass objective context (the purpose behind a request, not just the literal query) when delegating, so the sub-agent can return answers that are actually useful to the orchestrator's broader goal.
+</Note>
+
+## Agent Categories
+
+<CardGroup cols={2}>
+  <Card title="Build Resolvers" icon="wrench">
+    Language-specific agents that diagnose and fix compiler errors, linker failures, and build tool issues. Each one knows the idioms, error messages, and resolution patterns for its target ecosystem.
+  </Card>
+  <Card title="Code Reviewers" icon="magnifying-glass-code">
+    18 language reviewers that apply language-specific linting, security, style, and correctness checks. Each reviewer knows the idiomatic patterns and anti-patterns for its language.
+  </Card>
+  <Card title="Architecture" icon="sitemap">
+    Agents that reason about system design, service topology, and network layout. Used when decisions span multiple components or require deep structural thinking.
+  </Card>
+  <Card title="Security & Compliance" icon="shield">
+    Agents that perform vulnerability analysis, policy compliance review, and healthcare-specific regulatory checks.
+  </Card>
+  <Card title="Ops & Orchestration" icon="gears">
+    Agents that manage session flow, plan feature implementation, run end-to-end tests, and optimize the agent harness itself.
+  </Card>
+  <Card title="AI / ML" icon="brain">
+    Agents specialized in machine learning workflows, GAN evaluation, ML pipeline review, and agent self-evaluation.
+  </Card>
+  <Card title="Docs & Comms" icon="file-pen">
+    Agents that keep documentation synchronized, look up API references, produce marketing content, and optimize SEO.
+  </Card>
+  <Card title="Open Source & Analysis" icon="code-fork">
+    Agents for forking, packaging, sanitizing, and analyzing open-source projects.
+  </Card>
+</CardGroup>
+
+## Full Agent Roster
+
+### Build Resolvers
+
+Invoked by `/build-fix` automatically when a build error is detected, or delegated directly by the orchestrator.
+
+| Agent | Target Ecosystem |
+|---|---|
+| `build-error-resolver` | Universal — detects language and routes to specific resolver |
+| `react-build-resolver` | React / Next.js / Vite |
+| `rust-build-resolver` | Rust / Cargo — including borrow checker and lifetime errors |
+| `go-build-resolver` | Go modules, `go vet`, build constraints |
+| `kotlin-build-resolver` | Kotlin / Gradle / Android |
+| `java-build-resolver` | Java / Maven / Gradle |
+| `swift-build-resolver` | Swift / Xcode / Swift Package Manager |
+| `dart-build-resolver` | Dart / Flutter |
+| `django-build-resolver` | Django / Python dependency and migration errors |
+| `pytorch-build-resolver` | PyTorch / CUDA / dependency resolution |
+| `cpp-build-resolver` | C++ / CMake / linker errors |
+| `harmonios-app-resolver` | HarmonyOS application build issues |
+
+### Code Reviewers
+
+Eighteen language-specific reviewers, each applying the idiomatic review criteria for its target language.
+
+<AccordionGroup>
+  <Accordion title="TypeScript / JavaScript">
+    **`typescript-reviewer`** — Type safety, strict-mode compliance, async patterns, module boundaries.
+    
+    **`react-reviewer`** — Component patterns, hook rules, state management, performance.
+    
+    **`vue-reviewer`** — Vue 3 Composition API patterns, reactivity model, template best practices.
+  </Accordion>
+  <Accordion title="Python Ecosystem">
+    **`python-reviewer`** — PEP 8, type hints, idiomatic patterns, security, test coverage.
+    
+    **`django-reviewer`** — Django ORM patterns, view design, security middleware, migration review.
+    
+    **`fastapi-reviewer`** — Dependency injection, Pydantic validation, async patterns, OpenAPI compliance.
+  </Accordion>
+  <Accordion title="Systems Languages">
+    **`rust-reviewer`** — Ownership, lifetimes, unsafe usage, idiomatic error handling with `Result`/`Option`.
+    
+    **`go-reviewer`** — Idiomatic Go, concurrency safety, error handling patterns, interface design.
+    
+    **`cpp-reviewer`** — Memory safety, modern C++ idioms, RAII, concurrency, undefined behavior.
+  </Accordion>
+  <Accordion title="JVM Languages">
+    **`java-reviewer`** — Java design patterns, null safety, concurrency, Spring conventions.
+    
+    **`kotlin-reviewer`** — Null safety, coroutine safety, clean architecture, idiomatic Kotlin.
+  </Accordion>
+  <Accordion title="Mobile">
+    **`swift-reviewer`** — Swift concurrency, protocol-oriented design, memory management.
+    
+    **`flutter-reviewer`** — Flutter widget tree, state management, platform channel review.
+  </Accordion>
+  <Accordion title="Other Languages">
+    **`php-reviewer`** — PHP security, modern PHP patterns, framework conventions.
+    
+    **`csharp-reviewer`** — C# idioms, async/await, LINQ, .NET conventions.
+    
+    **`fsharp-reviewer`** — Functional patterns, type-driven design, F# idioms.
+    
+    **`database-reviewer`** — SQL correctness, index usage, query performance, schema design.
+    
+    **`mle-reviewer`** — ML engineering review — model quality, pipeline hygiene, experiment tracking.
+  </Accordion>
+</AccordionGroup>
+
+### Architecture Agents
+
+| Agent | Role |
+|---|---|
+| `architect` | General system design — service boundaries, data flow, scalability decisions |
+| `code-architect` | Code-level architecture — module design, dependency graphs, refactoring strategy |
+| `network-architect` | Network topology, routing, service mesh, infrastructure design |
+| `a11y-architect` | Accessibility architecture — WCAG compliance, semantic structure, ARIA patterns |
+| `homelab-architect` | Homelab / self-hosted infrastructure design |
+
+### Security & Compliance
+
+| Agent | Role |
+|---|---|
+| `security-reviewer` | Vulnerability analysis — OWASP top 10, injection, auth flaws, secrets detection |
+| `healthcare-reviewer` | Healthcare-specific compliance — HIPAA, data handling, PHI boundaries |
+| `network-config-reviewer` | Network configuration security review |
+
+### Ops & Orchestration
+
+| Agent | Role |
+|---|---|
+| `chief-of-staff` | High-level session management — task routing, priority, orchestration decisions |
+| `planner` | Feature implementation planning — breaks requirements into ordered, scoped steps |
+| `loop-operator` | Manages recurring agent loops and monitors loop health |
+| `harness-optimizer` | Audits and improves the agent harness configuration |
+| `e2e-runner` | Generates and runs Playwright end-to-end tests, captures screenshots and traces |
+| `tdd-guide` | Enforces test-driven development — scaffold interface → failing test → implement |
+| `refactor-cleaner` | Removes dead code, consolidates duplicates, cleans up structure |
+| `performance-optimizer` | Identifies and resolves performance bottlenecks |
+| `silent-failure-hunter` | Hunts for silent failures — swallowed errors, missing error boundaries |
+| `pr-test-analyzer` | Analyzes PR changes and generates targeted test cases |
+
+### AI / ML Agents
+
+| Agent | Role |
+|---|---|
+| `agent-evaluator` | Evaluates sub-agent outputs for quality and completeness |
+| `mle-reviewer` | ML engineering review — model quality, pipeline hygiene |
+| `gan-evaluator` | Evaluates GAN model outputs and training metrics |
+| `gan-generator` | Drives GAN generation workflows |
+| `gan-planner` | Plans GAN architecture and training strategy |
+
+### Docs & Comms
+
+| Agent | Role |
+|---|---|
+| `doc-updater` | Keeps documentation synchronized with code changes |
+| `docs-lookup` | Looks up API and library documentation via Context7 |
+| `marketing-agent` | Generates marketing copy, product descriptions, campaign content |
+| `seo-specialist` | SEO analysis, keyword optimization, structured data review |
+
+### Analysis & Specialized
+
+| Agent | Role |
+|---|---|
+| `code-explorer` | Fast codebase navigation and structural analysis |
+| `code-simplifier` | Identifies and simplifies unnecessarily complex code |
+| `comment-analyzer` | Reviews code comments for accuracy and completeness |
+| `conversation-analyzer` | Analyzes conversation patterns for insight extraction |
+| `type-design-analyzer` | Reviews type system design and interface contracts |
+| `spec-miner` | Extracts specifications and acceptance criteria from requirements |
+| `network-troubleshooter` | Diagnoses network configuration and connectivity issues |
+| `opensource-forker` | Forks and prepares open-source projects for internal use |
+| `opensource-packager` | Packages open-source projects for distribution |
+| `opensource-sanitizer` | Sanitizes open-source projects — removes sensitive data, normalizes structure |
+
+## Invoking an Agent Sub-Task
+
+<Steps>
+  <Step title="Automatic delegation via command">
+    Commands like `/build-fix` and `/orch-add-feature` delegate to the appropriate agent automatically. You don't need to name the agent — the command routes to the right one based on detected context (language, error type, task type).
+  </Step>
+  <Step title="Explicit delegation from the orchestrator">
+    From your main session, instruct the orchestrator to delegate: *"Use the `security-reviewer` agent to audit the authentication module."*
+
+    The orchestrator will spawn the sub-agent with scoped context and return its findings as a summary.
+  </Step>
+  <Step title="Sequential phase orchestration">
+    For complex workflows, chain agents through explicit phases:
+
+    ```
+    Phase 1: RESEARCH  → code-explorer      → research-summary.md
+    Phase 2: PLAN      → planner            → plan.md
+    Phase 3: IMPLEMENT → tdd-guide          → code changes
+    Phase 4: REVIEW    → code-reviewer      → review-comments.md
+    Phase 5: VERIFY    → build-error-resolver (if needed) → done or loop back
+    ```
+
+    Each agent gets one clear input and produces one clear output. Outputs become inputs for the next phase.
+  </Step>
+</Steps>
+
+<Tip>
+Scope your sub-agents tightly. Limited tools = focused execution and a smaller context footprint. Configure allowed tools and MCPs per agent for the best results.
+</Tip>

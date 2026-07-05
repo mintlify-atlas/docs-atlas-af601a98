@@ -1,0 +1,137 @@
+---
+title: "Hook Lifecycle Events: When ECC Hooks Fire"
+sidebarTitle: "Lifecycle"
+description: "ECC hooks respond to 18 lifecycle events — from SessionStart to Stop — enabling automated quality gates, memory persistence, and security checks at every stage of an AI session."
+---
+
+ECC hooks are event-driven automations attached to specific harness lifecycle events. Each event represents a precise moment in an AI session — before a tool runs, after it completes, at session start, or before context compaction — giving you fine-grained control over agent behavior without modifying your harness configuration.
+
+## Hook Execution Flow
+
+The core execution pipeline for tool-use events:
+
+```
+User request → Claude picks a tool → PreToolUse hook runs → Tool executes → PostToolUse hook runs
+                                             ↓ (exit 2 = block)
+                                        Tool blocked
+```
+
+- **PreToolUse** hooks run before the tool executes. They can **block** (exit code 2) or **warn** (stderr without blocking).
+- **PostToolUse** hooks run after the tool completes. They can analyze output but cannot block.
+- **Stop** hooks run after each Claude response.
+- **SessionStart / SessionEnd** hooks run at session lifecycle boundaries.
+- **PreCompact** hooks run before context compaction.
+
+## All 18 Lifecycle Events
+
+<Note>
+All event names are case-sensitive. Use them exactly as shown when defining hooks in your hooks.json.
+</Note>
+
+| Event | When It Fires | Common Uses |
+|---|---|---|
+| `SessionStart` | When a harness session begins | Load prior context, detect project state |
+| `UserPromptSubmit` | When the user sends a message | Sanitize input, log request |
+| `PreToolUse` | Before any tool executes | Validation, blocking, reminders |
+| `PermissionRequest` | When a tool requires explicit permission | Audit permission grants |
+| `PostToolUse` | After a tool completes successfully | Format code, analyze output, log |
+| `PostToolUseFailure` | After a tool fails | Log failure, trigger recovery |
+| `Notification` | For system notifications | Alert routing |
+| `SubagentStart` | When a sub-agent session begins | Track delegation |
+| `SubagentStop` | When a sub-agent session ends | Aggregate sub-agent results |
+| `Stop` | When Claude finishes each response | Quality gates, session summaries |
+| `PreCompact` | Before context compaction | Save state, export snapshot |
+| `InstructionsLoaded` | After system instructions are loaded | Validate instruction integrity |
+| `TeammateIdle` | When a teammate agent is idle | Coordination signals |
+| `TaskCompleted` | When a task is marked complete | Metrics, notifications |
+| `ConfigChange` | When ECC config changes | Sync config, audit |
+| `WorktreeCreate` | When a git worktree is created | Register in state store |
+| `WorktreeRemove` | When a git worktree is removed | Cleanup, deregister |
+| `SessionEnd` | When a session ends | Persist final state, cleanup |
+
+## Event Groups by Phase
+
+<AccordionGroup>
+  <Accordion title="Session Lifecycle — SessionStart, SessionEnd, PreCompact">
+    These events bracket the session. ECC uses `SessionStart` to load bounded prior context from the SQLite state store, keeping the context window lean. `PreCompact` saves a snapshot before the harness truncates history. `SessionEnd` persists final summaries.
+
+    ```
+    Session begins  →  SessionStart (load context)
+         ↓
+    ...work happens...
+         ↓
+    Context nearing limit  →  PreCompact (save state)
+         ↓
+    Session ends  →  SessionEnd (final persist)
+    ```
+  </Accordion>
+
+  <Accordion title="Tool Execution — PreToolUse, PostToolUse, PostToolUseFailure">
+    The tightest feedback loop. `PreToolUse` can inspect the tool name and input before execution — and block it (exit 2) for policy violations. `PostToolUse` sees the output and is ideal for formatting, linting, and logging. `PostToolUseFailure` fires only when the tool itself errors.
+
+    Key tool matchers: `Bash`, `Edit`, `Write`, `Read`, `MultiEdit`.
+  </Accordion>
+
+  <Accordion title="Response Lifecycle — Stop, UserPromptSubmit">
+    `Stop` fires after Claude completes each response — useful for console.log audits, session summaries, and cost tracking. `UserPromptSubmit` fires when the user submits a message, before any tool is called.
+  </Accordion>
+
+  <Accordion title="Permission and Notification — PermissionRequest, Notification">
+    `PermissionRequest` fires when a tool requires explicit user permission (e.g., running a destructive shell command). Use these hooks to audit or log permission grants.
+  </Accordion>
+
+  <Accordion title="Multi-Agent — SubagentStart, SubagentStop, TeammateIdle">
+    Multi-agent events fire for sub-agent delegation. `SubagentStart` and `SubagentStop` bracket a delegated session. `TeammateIdle` signals when a coordinated agent is available for work.
+  </Accordion>
+
+  <Accordion title="Worktree & Config — WorktreeCreate, WorktreeRemove, ConfigChange, InstructionsLoaded, TaskCompleted">
+    Infrastructure-level events. Worktree hooks integrate with ECC's orchestration layer. `ConfigChange` fires when ECC config is modified at runtime. `InstructionsLoaded` validates the system prompt after load. `TaskCompleted` is emitted by the epic/task tracking system.
+  </Accordion>
+</AccordionGroup>
+
+## Installing Hooks
+
+Hooks are installed as part of the `hooks-runtime` module, included in the `core` profile and above:
+
+```bash
+npx ecc install --modules hooks-runtime --target claude
+```
+
+For Windows:
+
+```powershell
+.\install.ps1 --modules hooks-runtime --target claude
+```
+
+<Warning>
+Do not paste the raw `hooks/hooks.json` from the repo directly into `~/.claude/settings.json`. The checked-in file uses repo-relative paths. Always install via the ECC installer so hook commands are rewritten against your actual Claude root.
+</Warning>
+
+## Runtime Hook Controls
+
+Adjust hook behavior without editing `hooks.json`:
+
+```bash
+# Hook profile: minimal | standard | strict (default: standard)
+export ECC_HOOK_PROFILE=standard
+
+# Disable specific hook IDs (comma-separated)
+export ECC_DISABLED_HOOKS="pre:bash:tmux-reminder,post:edit:typecheck"
+
+# Disable GateGuard during setup or recovery
+export ECC_GATEGUARD=off
+
+# Cap SessionStart context (default: 8000 chars)
+export ECC_SESSION_START_MAX_CHARS=4000
+
+# Disable SessionStart context loading entirely
+export ECC_SESSION_START_CONTEXT=off
+
+# Suppress cost estimate warnings
+export ECC_CONTEXT_MONITOR_COST_WARNINGS=off
+```
+
+Hook profile semantics:
+- `minimal` — essential lifecycle and safety hooks only
+- `standard` — default; balanced quality and safety checks
+- `strict` — additional reminders and stricter guardrails

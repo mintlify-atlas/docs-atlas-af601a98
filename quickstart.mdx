@@ -1,47 +1,213 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with ECC in five minutes"
+sidebarTitle: "Quickstart"
+description: "Install ECC into Claude Code or any supported harness, verify the install, and run your first skill workflow — all in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
-
-<Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
-
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
-
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
-
-    ```bash
-    your-cli start
-    ```
-  </Step>
-</Steps>
+ECC ships a complete manifest-driven installer that drops the right files into the right place for your harness and profile, then tracks exactly what was installed so upgrades and repairs are deterministic. The fastest path is a single `npx` command with a profile flag — no global install required.
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  If you are not sure which profile or components suit your workflow, ask the packaged advisor first: `npx ecc consult "your workflow description" --target claude`. It returns matching components, related profiles, and preview commands so you can inspect the exact file plan before committing.
 </Tip>
+
+---
+
+## Install ECC
+
+<Steps>
+
+### Confirm prerequisites
+
+ECC requires **Node.js 18 or later** and at least one supported AI coding harness. Check both before proceeding:
+
+```bash
+node --version   # must be >= 18.0.0
+claude --version # or: cursor --version | codex --version | opencode --version
+```
+
+If you are targeting Claude Code, version **v2.1.0 or later** is required. Earlier versions handle the plugin hook system differently and will produce duplicate-hook errors.
+
+---
+
+### Choose an install method
+
+Pick exactly one install path and stick with it. Layering multiple methods (for example, plugin install followed by a full manual install) creates duplicate skills and duplicate hook execution.
+
+<CodeGroup>
+
+```bash npx (no global install)
+# Recommended for most users — runs from npm without installing globally
+npx ecc install --profile minimal --target claude
+```
+
+```bash npm global
+# Install the CLI globally, then use the ecc command directly
+npm install -g ecc-universal
+ecc install --profile minimal --target claude
+```
+
+```bash git clone
+# Full source clone — gives you the complete repo for rules, examples, and development
+git clone https://github.com/affaan-m/ECC.git
+cd ECC
+npm install
+./install.sh --profile minimal --target claude
+```
+
+```powershell Windows (PowerShell)
+# Git clone path on Windows
+git clone https://github.com/affaan-m/ECC.git
+cd ECC
+npm install
+.\install.ps1 --profile minimal --target claude
+```
+
+</CodeGroup>
+
+<Tip>
+  Start with `--profile minimal` — it gives you rules, agents, commands, platform configs, and quality workflow skills **without the hook runtime**. Hooks add powerful automation but also surface-level complexity. Expand to `--profile core` or `--profile developer` once you are comfortable with the baseline.
+</Tip>
+
+---
+
+### Pick a profile
+
+ECC's installer is profile-driven. Each profile is a named set of modules that controls exactly what gets installed for your target harness.
+
+| Profile | Modules Included | Best For |
+|---------|-----------------|----------|
+| `minimal` | `rules-core`, `agents-core`, `commands-core`, `platform-configs`, `workflow-quality` | Low-context setups; rules + agents + skills, no hooks |
+| `opencode` | `commands-core`, `platform-configs`, `workflow-quality` | Default OpenCode setup; hooks opt-in separately |
+| `core` | Everything in `minimal` + `hooks-runtime` | Standard harness baseline with hook enforcement |
+| `developer` | Everything in `core` + `framework-language`, `database`, `orchestration` | Day-to-day app engineering across frameworks |
+| `security` | Everything in `core` + `security` | Security-heavy workflows; OWASP, AgentShield, compliance |
+| `research` | Everything in `core` + `research-apis`, `business-content`, `social-distribution` | Research, synthesis, and publishing workflows |
+| `full` | All currently classified modules | Complete ECC surface |
+
+To install a different profile, swap the `--profile` flag:
+
+```bash
+npx ecc install --profile developer --target claude
+```
+
+To target a different harness, swap `--target`:
+
+```bash
+npx ecc install --profile minimal --target cursor
+npx ecc install --profile minimal --target codex
+npx ecc install --profile opencode --target opencode
+```
+
+---
+
+### Verify the install
+
+Once the installer completes, confirm ECC is tracking the installed files correctly:
+
+```bash
+# List all files ECC installed for the current context
+npx ecc list-installed
+
+# Query the install state and readiness summary
+npx ecc status
+```
+
+You should see a list of installed modules and a readiness indicator. If anything looks wrong, run the doctor and repair commands:
+
+```bash
+# Diagnose missing or drifted ECC-managed files
+npx ecc doctor
+
+# Restore drifted or missing files without reinstalling everything
+npx ecc repair
+```
+
+---
+
+### Consult the advisor
+
+Before adding more components, ask ECC's advisor which skills and profiles match your actual workflow:
+
+```bash
+# Get component recommendations from a natural language description
+npx ecc consult "I need TypeScript code review" --target claude
+
+# Scope recommendations to a specific domain
+npx ecc consult "mlops training model deployment" --target claude
+```
+
+The advisor returns matching component IDs, related profiles, and the exact install command to run. Use `--dry-run` on the install command to preview the file plan without writing anything:
+
+```bash
+npx ecc install --profile minimal --target claude --with capability:machine-learning --dry-run
+```
+
+---
+
+### Run your first skill
+
+Skills are the primary workflow surface in ECC. With the install complete, open your harness and invoke a skill directly.
+
+**In Claude Code (plugin install):**
+
+```
+/ecc:plan "Add user authentication with OAuth"
+```
+
+**In Claude Code (manual install):**
+
+```
+/plan "Add user authentication with OAuth"
+```
+
+**TDD workflow** — chain skills for a complete feature cycle:
+
+```
+# Step 1: Plan the feature
+/ecc:plan "Add rate limiting to the API"
+
+# Step 2: Write tests first with the tdd-workflow skill
+# Open the tdd-workflow skill and follow the Red-Green-Improve cycle
+
+# Step 3: Review what was built
+/code-review
+```
+
+**Check which skills and agents are available:**
+
+```bash
+# From Claude Code (plugin install)
+/plugin list ecc@ecc
+
+# From the CLI
+npx ecc catalog profiles
+npx ecc catalog components
+```
+
+</Steps>
+
+---
+
+## What's installed where
+
+After a `--target claude` install, ECC places files in standard Claude Code locations:
+
+| Content | Location |
+|---------|----------|
+| Rules | `~/.claude/rules/ecc/` |
+| Agents | `~/.claude/agents/` |
+| Skills | `~/.claude/skills/` |
+| Commands | `~/.claude/commands/` |
+| Hooks | `~/.claude/hooks/hooks.json` |
+| Platform config | `~/.claude/settings.json` (merged, not overwritten) |
+
+ECC tracks every file it installs in a state store. Running `npx ecc list-installed` shows the full manifest.
+
+---
+
+## Next steps
+
+- **Add more modules** — Run `npx ecc install --modules hooks-runtime,security` to layer in specific modules without changing your profile.
+- **Upgrade** — Run `npx ecc auto-update` to pull the latest ECC changes and reinstall managed targets.
+- **Uninstall** — Run `npx ecc uninstall --dry-run` to preview removal, then `npx ecc uninstall` to clean up all ECC-managed files.
+- **Full installation reference** — See [Installation](/installation) for all targets, profiles, module flags, and platform-specific notes.

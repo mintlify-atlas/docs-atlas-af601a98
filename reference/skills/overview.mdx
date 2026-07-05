@@ -1,0 +1,189 @@
+---
+title: "ECC Skills Library: 260+ Workflow Bundles"
+sidebarTitle: "Overview"
+description: "ECC ships 260+ skills across language stacks, security, agentic patterns, ML, content, and domain verticals — all installable via selective profiles or individual modules."
+---
+
+The Skills Library is the largest and most frequently used component of ECC. Where rules encode constraints that are always active and agents handle delegated tasks, **skills are on-demand knowledge modules** — reusable workflow bundles your harness loads when context calls for them. Skills cover every major language stack, security discipline, agentic pattern, ML engineering workflow, and a growing set of domain verticals. Install the ones your project needs; the rest stay out of your context window.
+
+## What Is a Skill?
+
+A skill is a directory (or a single `.md` file) installed to `~/.claude/skills/` — or the equivalent path for your harness target. Each skill contains at minimum a `SKILL.md` with a YAML frontmatter block, a purpose statement, activation triggers, workflow steps, and copy-pasteable examples.
+
+Skills activate when:
+- The user's task matches the skill's declared domain
+- The harness detects relevant file types or imports
+- A command or agent explicitly references the skill
+- You name the skill in your prompt
+
+Unlike agents — which are task executors you explicitly delegate to — skills are **passive knowledge** that the model references contextually. Unlike rules, which are always active, skills are loaded on demand and do not accumulate in the context window when unused.
+
+<Note>
+  Skills are the durable unit of ECC workflow logic. The `commands/` layer is best understood as legacy slash-entry compatibility during migration; the canonical workflow definition lives in the underlying skill.
+</Note>
+
+## How Skills Are Organized
+
+ECC groups skills into **modules**, and modules are addressed by **component IDs**. A component ID like `lang:typescript` or `capability:security` maps to one or more modules; each module lists the exact skill directories that get installed.
+
+The module families are:
+
+| Family | Component prefix | Examples |
+|--------|-----------------|----------|
+| Language | `lang:` | `lang:typescript`, `lang:python`, `lang:rust` |
+| Framework | `framework:` | `framework:react`, `framework:django`, `framework:rails` |
+| Capability | `capability:` | `capability:security`, `capability:agentic`, `capability:machine-learning` |
+| Skill (direct) | `skill:` | `skill:tdd-workflow`, `skill:deep-research`, `skill:eval-harness` |
+
+When you install a component, ECC copies the corresponding skill directories to your harness skills path and makes them available at runtime.
+
+## Skill Module Categories
+
+ECC's install manifest ships **21 skill modules** plus language and framework packs. The major categories:
+
+<AccordionGroup>
+  <Accordion title="workflow-quality — Quality, TDD, and Learning">
+    The default-installed quality module. Includes `tdd-workflow`, `eval-harness`, `verification-loop`, `strategic-compact`, `continuous-learning`, `continuous-learning-v2`, `windows-desktop-e2e`, `e2e-testing`, `ai-regression-testing`, `agent-introspection-debugging`, `production-audit`, `skill-scout`, `skill-stocktake`, and more.
+  </Accordion>
+  <Accordion title="framework-language — Languages and Frameworks">
+    The core language and framework skills module. Includes patterns, TDD, and verification skills for TypeScript, Python, Go, Java, Rust, Kotlin, C++, C#, F#, Perl, Ruby, React, Angular, Vue, Next.js, Django, FastAPI, Spring Boot, Quarkus, Laravel, and NestJS.
+  </Accordion>
+  <Accordion title="security — Security Review and Compliance">
+    OWASP-aligned code review, automated scanning, bug bounty workflow patterns, framework-specific hardening (Django, Laravel, Spring Boot, Quarkus), HIPAA compliance, healthcare PHI handling, DeFi AMM smart contract security, and LLM trading agent security.
+  </Accordion>
+  <Accordion title="agentic-patterns — Agentic Engineering">
+    Skills for autonomous loops, agent harness construction, multi-agent orchestration, cost-aware LLM pipelines, prompt optimization, token budget management, and AI-first engineering patterns.
+  </Accordion>
+  <Accordion title="machine-learning — ML Engineering Workflows">
+    Production ML workflows covering data contracts, reproducible training, evaluation, deployment, monitoring, and rollback via the `mle-workflow` skill.
+  </Accordion>
+  <Accordion title="research-apis — Research and Investigation">
+    Deep research with `deep-research`, Exa search integration, research operations, and scientific database access for PubMed and USPTO.
+  </Accordion>
+  <Accordion title="database — Persistence Skills">
+    ClickHouse, database migrations, JPA patterns, MySQL, PostgreSQL, and Prisma patterns.
+  </Accordion>
+  <Accordion title="business-content — Business and Content">
+    Article writing, brand voice, content engine, investor materials and outreach, lead intelligence, SEO, and market research skills.
+  </Accordion>
+  <Accordion title="devops-infra — DevOps and Infrastructure">
+    Deployment patterns, Docker, Kubernetes, Cisco IOS, network BGP diagnostics, homelab setup and readiness, and SSH automation via Netmiko.
+  </Accordion>
+  <Accordion title="swift-apple — Swift and Apple Platforms">
+    SwiftUI patterns, Swift concurrency 6.2, Swift actor persistence, protocol-based DI and testing, on-device foundation models, and Liquid Glass design.
+  </Accordion>
+  <Accordion title="optimization-workflows — Performance and Optimization">
+    Benchmark optimization loops, data throughput acceleration, latency-critical systems, parallel execution optimizer, and recursive decision ledger.
+  </Accordion>
+  <Accordion title="operator-workflows — Operator Integrations">
+    Connected-app operator skills for billing, GitHub ops, Google Workspace, Jira, project flow, email, messaging, and workspace surface audits.
+  </Accordion>
+  <Accordion title="supply-chain-domain — Supply Chain">
+    Carrier relationship management, customs and trade compliance, energy procurement, inventory and demand planning, logistics exception management, production scheduling, quality nonconformance, and returns logistics.
+  </Accordion>
+  <Accordion title="media-generation — Media and Video">
+    Fal AI media, Manim video, Remotion video creation, Blender motion state inspection, and video editing skills.
+  </Accordion>
+</AccordionGroup>
+
+## Finding and Installing Skills
+
+### Browse the catalog
+
+```bash
+npx ecc catalog
+```
+
+Lists every available component with its ID, family, description, and stability.
+
+### AI-powered recommendation
+
+```bash
+npx ecc consult "I need to add HIPAA compliance checks and a TDD loop for a Django project" --target claude
+```
+
+ECC analyzes your request and recommends the right component IDs to install.
+
+### Install by component ID
+
+```bash
+# Single component
+npx ecc install --include lang:python --target claude
+
+# Multiple components
+npx ecc install --include lang:python,framework:django,capability:security --target claude
+
+# By module ID directly
+npx ecc install --modules security,workflow-quality --target claude
+```
+
+### Install by profile
+
+```bash
+# All security skills
+npx ecc install --profile security --target claude
+
+# Full language stack
+npx ecc install --profile fullstack --target claude
+```
+
+After install, ECC copies the skill directories to `~/.claude/skills/` (or the equivalent path for your harness). They become available immediately in your next session.
+
+## Using Skills in Your Harness
+
+Once installed, skills activate in two ways:
+
+**Automatic activation** — the harness loads a skill when your task context matches the skill's declared `description` and `When to Activate` section. For example, opening a `.py` file and asking to add tests can trigger `python-testing` and `tdd-workflow` automatically.
+
+**Explicit reference** — name the skill or its domain in your prompt:
+
+```
+Use the tdd-workflow skill to add tests for this service before we implement the new endpoint.
+```
+
+```
+Run a security-review on the authentication module.
+```
+
+## Skill Health and Audit
+
+```bash
+# Check which skills are installed and healthy
+npx ecc skills-health
+
+# Or from inside Claude Code
+/skill-health
+```
+
+## Explore the Skill Categories
+
+<CardGroup cols={2}>
+  <Card
+    title="Language & Framework Skills"
+    icon="code"
+    href="/reference/skills/language-framework"
+  >
+    TypeScript, Python, Go, Rust, Java, Swift, Kotlin, and 9 major framework skill packs.
+  </Card>
+  <Card
+    title="Security Skills"
+    icon="shield-halved"
+    href="/reference/skills/security-skills"
+  >
+    OWASP review, supply-chain scanning, HIPAA compliance, DeFi security, and framework hardening.
+  </Card>
+  <Card
+    title="Agentic Pattern Skills"
+    icon="robot"
+    href="/reference/skills/agentic-patterns"
+  >
+    Autonomous loops, multi-agent coordination, eval harnesses, TDD workflows, and ML engineering.
+  </Card>
+  <Card
+    title="Creating Custom Skills"
+    icon="hammer"
+    href="/reference/skills/creating-skills"
+  >
+    Build your own skill bundles and contribute them back to ECC.
+  </Card>
+</CardGroup>

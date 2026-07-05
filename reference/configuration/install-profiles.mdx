@@ -1,0 +1,182 @@
+---
+title: "Install Profiles and Modules: ECC Deployment Configuration"
+sidebarTitle: "Install Profiles"
+description: "Reference for ECC's 7 named profiles and 32 composable modules — from a two-file minimal footprint to a production-ready full agentic toolkit."
+---
+
+ECC's install system has two levels of composability: **profiles** (named bundles optimized for a use case) and **modules** (concrete installable units you can combine freely). Start with a profile, then add individual modules to fill gaps. The install config schema is versioned at `version: 1` and validates all inputs before writing any files.
+
+## Install Config Schema
+
+The top-level install configuration (passed via CLI flags or a config file):
+
+<ParamField path="version" type="integer" required>
+  Schema version. Must be `1`.
+</ParamField>
+
+<ParamField path="target" type="string">
+  The AI harness to install into. One of: `claude`, `claude-project`, `cursor`, `antigravity`, `codex`, `gemini`, `opencode`, `codebuddy`, `joycode`, `qwen`, `zed`, `hermes`, `openclaw`, `kimi`.
+</ParamField>
+
+<ParamField path="profile" type="string">
+  Named install profile. Pattern: `^[a-z0-9-]+$`. One of the 7 profiles below.
+</ParamField>
+
+<ParamField path="modules" type="array">
+  Explicit list of module IDs to install. Overrides or extends the profile's module list.
+</ParamField>
+
+<ParamField path="include" type="array">
+  Component selectors to include. Pattern: `(baseline|lang|framework|capability):<id>`. Example: `capability:security`, `lang:typescript`.
+</ParamField>
+
+<ParamField path="exclude" type="array">
+  Component selectors to exclude from the resolved install. Same pattern as `include`.
+</ParamField>
+
+<ParamField path="options" type="object">
+  Free-form options object for advanced configuration.
+</ParamField>
+
+## Install Profiles
+
+<AccordionGroup>
+  <Accordion title="minimal — Low-context baseline">
+    Low-context Claude Code setup with rules, agents, commands, platform configs, and quality workflow support. No hook runtime — lowest token footprint.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `platform-configs`, `workflow-quality`
+
+    ```bash
+    npx ecc install --profile minimal --target claude
+    ```
+  </Accordion>
+
+  <Accordion title="opencode — Default OpenCode setup">
+    Default OpenCode setup with commands, platform configs, and quality workflow support. Intentionally excludes `hooks-runtime` (OpenCode hooks are opt-in).
+
+    **Modules:** `commands-core`, `platform-configs`, `workflow-quality`
+
+    ```bash
+    npx ecc install --profile opencode --target opencode
+    ```
+  </Accordion>
+
+  <Accordion title="core — Minimal harness baseline with hooks">
+    Minimal harness baseline with commands, hooks, platform configs, and quality workflow support. The recommended starting point for Claude Code users.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `hooks-runtime`, `platform-configs`, `workflow-quality`
+
+    ```bash
+    npx ecc install --profile core --target claude
+    ```
+  </Accordion>
+
+  <Accordion title="developer — Default engineering profile">
+    Default engineering profile for most ECC users working across app codebases. Adds framework/language skills, database skills, and orchestration.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `hooks-runtime`, `platform-configs`, `workflow-quality`, `framework-language`, `database`, `orchestration`
+
+    ```bash
+    npx ecc install --profile developer --target claude
+    ```
+  </Accordion>
+
+  <Accordion title="security — Security-heavy setup">
+    Security-heavy setup with baseline runtime support and security-specific guidance skills.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `hooks-runtime`, `platform-configs`, `workflow-quality`, `security`
+
+    ```bash
+    npx ecc install --profile security --target claude
+    ```
+  </Accordion>
+
+  <Accordion title="research — Research and content workflows">
+    Research and content-oriented setup for investigation, synthesis, and publishing workflows.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `hooks-runtime`, `platform-configs`, `workflow-quality`, `research-apis`, `business-content`, `social-distribution`
+
+    ```bash
+    npx ecc install --profile research --target claude
+    ```
+  </Accordion>
+
+  <Accordion title="full — Complete ECC install">
+    Complete ECC install with all currently classified non-docs modules. Largest footprint; recommended for experienced users.
+
+    **Modules:** `rules-core`, `agents-core`, `commands-core`, `hooks-runtime`, `platform-configs`, `framework-language`, `database`, `workflow-quality`, `security`, `research-apis`, `business-content`, `operator-workflows`, `optimization-workflows`, `prediction-market-skills`, `social-distribution`, `media-generation`, `orchestration`, `swift-apple`, `agentic-patterns`, `devops-infra`, `machine-learning`, `supply-chain-domain`, `document-processing`
+
+    ```bash
+    npx ecc install --profile full --target claude
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Modules Reference
+
+All 32 installable modules:
+
+| Module ID | Kind | Default | Cost | Stability |
+|---|---|---|---|---|
+| `rules-core` | rules | ✅ | light | stable |
+| `agents-core` | agents | ✅ | light | stable |
+| `commands-core` | commands | ✅ | medium | stable |
+| `hooks-runtime` | hooks | ✅ | medium | stable |
+| `platform-configs` | platform | ✅ | light | stable |
+| `workflow-quality` | skills | ✅ | medium | stable |
+| `framework-language` | skills | — | medium | stable |
+| `database` | skills | — | medium | stable |
+| `security` | skills | — | medium | stable |
+| `research-apis` | skills | — | medium | stable |
+| `business-content` | skills | — | heavy | stable |
+| `operator-workflows` | skills | — | medium | beta |
+| `optimization-workflows` | skills | — | medium | beta |
+| `prediction-market-skills` | skills | — | medium | beta |
+| `social-distribution` | skills | — | medium | stable |
+| `media-generation` | skills | — | heavy | beta |
+| `orchestration` | orchestration | — | medium | beta |
+| `swift-apple` | skills | — | medium | stable |
+| `agentic-patterns` | skills | — | medium | stable |
+| `devops-infra` | skills | — | medium | stable |
+| `machine-learning` | skills | — | medium | beta |
+| `supply-chain-domain` | skills | — | heavy | stable |
+| `document-processing` | skills | — | medium | stable |
+| `docs-ja-jp` | docs | — | heavy | stable |
+| `docs-zh-cn` | docs | — | heavy | stable |
+| `docs-ko-kr` | docs | — | heavy | stable |
+| `docs-pt-br` | docs | — | heavy | stable |
+| `docs-ru` | docs | — | heavy | stable |
+| `docs-tr` | docs | — | heavy | stable |
+| `docs-vi-vn` | docs | — | heavy | stable |
+| `docs-zh-tw` | docs | — | heavy | stable |
+| `docs-de-de` | docs | — | heavy | stable |
+
+<Note>
+**Cost** describes the token/context footprint when active in a session: `light` (minimal overhead), `medium` (moderate skill content), `heavy` (large skill library). **Stability** reflects API stability: `stable` (production-ready), `beta` (may change), `experimental` (early access).
+</Note>
+
+## Selective Module Install
+
+Add specific modules on top of any profile:
+
+```bash
+# Start with core, add security and ML
+npx ecc install --profile core --modules security,machine-learning --target claude
+
+# Install only specific modules (no profile)
+npx ecc install --modules hooks-runtime,agentic-patterns,deep-research --target claude
+```
+
+## Locale Documentation Modules
+
+Install translated docs alongside your harness content. Each locale module adds translated skill and guide content:
+
+```bash
+# Japanese docs
+npx ecc install --modules docs-ja-jp --target claude
+
+# Multiple locales
+npx ecc install --modules docs-zh-cn,docs-ko-kr,docs-pt-br --target claude
+```
+
+Available: `docs-ja-jp`, `docs-zh-cn`, `docs-ko-kr`, `docs-pt-br`, `docs-ru`, `docs-tr`, `docs-vi-vn`, `docs-zh-tw`, `docs-de-de`

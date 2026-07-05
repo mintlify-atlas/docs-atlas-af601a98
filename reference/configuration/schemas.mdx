@@ -1,0 +1,238 @@
+---
+title: "ECC JSON Schemas: Config, State, Hooks, and Plugins"
+sidebarTitle: "Schemas"
+description: "Reference for ECC's JSON schemas covering install configuration, state storage, hook definitions, plugin manifests, package manager preferences, and provenance tracking."
+---
+
+ECC ships 10 JSON Schema (Draft-07) files that govern every major data structure: from what you install and into which harness, to how sessions are persisted in the SQLite state store and what a valid hook looks like. These schemas live in the `schemas/` directory and are used both for validation at install time and as stable contracts for tooling integrations.
+
+## `ecc-install-config.schema.json`
+
+Top-level install configuration schema. Used by `ecc install`, `ecc plan`, and programmatic installers.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `version` | `integer` (const: 1) | ✅ | Schema version |
+| `target` | `string` (enum) | — | One of 14 harness IDs |
+| `profile` | `string` | — | Named profile ID (`^[a-z0-9-]+$`) |
+| `modules` | `array<string>` | — | Explicit module IDs |
+| `include` | `array<string>` | — | Component selectors to include |
+| `exclude` | `array<string>` | — | Component selectors to exclude |
+| `options` | `object` | — | Free-form options |
+
+Component selector pattern: `^(baseline|lang|framework|capability):[a-z0-9-]+$`
+
+---
+
+## `install-modules.schema.json`
+
+Defines the shape of each installable module entry in `manifests/install-modules.json`.
+
+| Property | Type | Description |
+|---|---|---|
+| `id` | `string` | Module ID — pattern: `(baseline\|lang\|framework\|capability\|agent\|skill\|locale):<name>` |
+| `kind` | `string` | One of: `rules`, `agents`, `commands`, `hooks`, `platform`, `orchestration`, `skills`, `docs` |
+| `description` | `string` | Human-readable description |
+| `paths` | `array<string>` | File/directory paths to install |
+| `targets` | `array<string>` | Harness targets this module supports |
+| `dependencies` | `array<string>` | Module IDs that must be installed first |
+| `defaultInstall` | `boolean` | Whether included in the `core` profile by default |
+| `cost` | `string` | `light`, `medium`, or `heavy` |
+| `stability` | `string` | `experimental`, `beta`, or `stable` |
+
+---
+
+## `install-components.schema.json`
+
+Defines logical groupings of modules into named components. Components are what you reference with `--include`/`--exclude`.
+
+| Property | Type | Description |
+|---|---|---|
+| `id` | `string` | Component ID — same pattern as module IDs |
+| `family` | `string` | One of: `baseline`, `language`, `framework`, `capability`, `agent`, `skill`, `locale` |
+| `description` | `string` | Human-readable description |
+| `modules` | `array<string>` | One or more module IDs that make up this component |
+
+---
+
+## `install-profiles.schema.json`
+
+Defines named install profiles.
+
+| Property | Type | Description |
+|---|---|---|
+| `id` | `string` | Profile ID — pattern: `^[a-z0-9-]+$` |
+| `description` | `string` | Human-readable description |
+| `modules` | `array<string>` | Ordered list of module IDs |
+
+---
+
+## `install-state.schema.json`
+
+Records the result of an install operation. Schema ID: `ecc.install.v1`. This is what `ecc doctor` and `ecc repair` read to understand what was installed.
+
+<AccordionGroup>
+  <Accordion title="target — Where ECC was installed">
+    | Field | Type | Description |
+    |---|---|---|
+    | `id` | `string` | Harness target ID |
+    | `root` | `string` | Absolute path to the harness config root |
+    | `installStatePath` | `string` | Path to this install-state file |
+    | `kind` | `string` | `home` (user-level) or `project` (repo-level) |
+  </Accordion>
+
+  <Accordion title="request — What was requested">
+    | Field | Type | Description |
+    |---|---|---|
+    | `profile` | `string` | Profile name used |
+    | `modules` | `array` | Explicit module IDs requested |
+    | `include` | `array` | Component selectors included |
+    | `exclude` | `array` | Component selectors excluded |
+  </Accordion>
+
+  <Accordion title="resolution — What was resolved">
+    | Field | Type | Description |
+    |---|---|---|
+    | `selectedModules` | `array` | Module IDs that were installed |
+    | `skippedModules` | `array` | Module IDs that were skipped (e.g., unsupported target) |
+  </Accordion>
+
+  <Accordion title="source — Where files came from">
+    | Field | Type | Description |
+    |---|---|---|
+    | `repoVersion` | `string` | ECC version (from `package.json`) |
+    | `repoCommit` | `string` | Git commit SHA |
+    | `manifestVersion` | `integer` | Manifest schema version |
+  </Accordion>
+
+  <Accordion title="operations — What files were written">
+    Each operation record:
+    | Field | Type | Description |
+    |---|---|---|
+    | `kind` | `string` | Operation type (`copy`, `merge`, `scaffold`) |
+    | `moduleId` | `string` | Source module |
+    | `sourcePath` | `string` | Source file path in ECC repo |
+    | `destinationPath` | `string` | Destination path in harness root |
+    | `strategy` | `string` | Conflict resolution strategy |
+    | `ownership` | `string` | Who owns this file (`ecc` or `user`) |
+    | `scaffoldOnly` | `boolean` | If `true`, only written on first install |
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `state-store.schema.json`
+
+The central ECC state store. Schema ID: `ecc.state-store.v1`. All tables are arrays of typed records persisted in a SQLite database.
+
+<AccordionGroup>
+  <Accordion title="sessions">
+    | Field | Type | Description |
+    |---|---|---|
+    | `id` | `string` | Unique session ID |
+    | `adapterId` | `string` | Harness adapter identifier |
+    | `harness` | `string` | Harness name (e.g., `claude`, `codex`) |
+    | `state` | `string` | `active`, `completed`, `error` |
+    | `repoRoot` | `string` | Absolute path to the project root |
+    | `startedAt` | `string` | ISO 8601 start timestamp |
+    | `endedAt` | `string` | ISO 8601 end timestamp (null if active) |
+    | `snapshot` | `object` | Bounded context snapshot |
+  </Accordion>
+
+  <Accordion title="skillRuns">
+    | Field | Type | Description |
+    |---|---|---|
+    | `skillId` | `string` | Skill identifier |
+    | `version` | `string` | Skill version |
+    | `sessionId` | `string` | Parent session ID |
+    | `outcome` | `string` | `success`, `failure`, `partial` |
+    | `failureReason` | `string` | Error message if outcome is `failure` |
+    | `tokensUsed` | `integer` | Approximate tokens consumed |
+    | `durationMs` | `integer` | Wall-clock duration in milliseconds |
+    | `userFeedback` | `string` | Optional feedback captured at session end |
+  </Accordion>
+
+  <Accordion title="decisions">
+    | Field | Type | Description |
+    |---|---|---|
+    | `title` | `string` | Decision title |
+    | `rationale` | `string` | Why this decision was made |
+    | `alternatives` | `array` | Other options considered |
+    | `supersedes` | `string` | ID of a prior decision this replaces |
+    | `status` | `string` | `active`, `superseded`, `reversed` |
+  </Accordion>
+
+  <Accordion title="workItems">
+    | Field | Type | Description |
+    |---|---|---|
+    | `source` | `string` | `linear`, `github`, `handoff`, `manual` |
+    | `sourceId` | `string` | External ID (e.g., GitHub issue number) |
+    | `title` | `string` | Work item title |
+    | `status` | `string` | Current status |
+    | `priority` | `string` | Priority level |
+    | `url` | `string` | Link to external tracker |
+    | `owner` | `string` | Assignee |
+    | `repoRoot` | `string` | Project this item belongs to |
+    | `sessionId` | `string` | Session that last touched this item |
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `hooks.schema.json`
+
+Defines the structure of Claude Code hook configurations. See the [Hooks Reference](/reference/hooks/hook-types) for full documentation of action types and built-in hooks.
+
+**Supported events (18 total):** `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `SubagentStart`, `Stop`, `SubagentStop`, `PreCompact`, `InstructionsLoaded`, `TeammateIdle`, `TaskCompleted`, `ConfigChange`, `WorktreeCreate`, `WorktreeRemove`, `SessionEnd`
+
+**Action types:** `command` (shell), `http` (HTTP POST), `prompt`/`agent` (sub-agent)
+
+---
+
+## `plugin.schema.json`
+
+Defines the shape of an ECC plugin manifest (used by Codex plugin marketplace installs).
+
+| Property | Type | Description |
+|---|---|---|
+| `name` | `string` | Plugin name |
+| `version` | `string` | Semver version |
+| `description` | `string` | Human-readable description |
+| `author` | `string\|object` | Author name or `{name, url}` |
+| `homepage` | `string` | Plugin homepage URL |
+| `repository` | `string` | Source repository URL |
+| `license` | `string` | SPDX license identifier |
+| `keywords` | `array<string>` | Searchable keywords |
+| `skills` | `string\|array` | Skill paths |
+| `commands` | `string\|array` | Command paths |
+| `mcpServers` | `string\|array\|object` | MCP server definitions |
+| `features.agents` | — | Agent definitions |
+| `features.commands` | — | Command definitions |
+| `features.skills` | — | Skill definitions |
+| `features.configAssets` | — | Config file assets |
+| `features.hookEvents` | `array` | Hook event types this plugin uses |
+| `features.customTools` | `array` | Custom tool definitions |
+
+---
+
+## `package-manager.schema.json`
+
+Tracks the user's preferred package manager for ECC operations.
+
+| Property | Type | Description |
+|---|---|---|
+| `packageManager` | `string` | One of: `npm`, `pnpm`, `yarn`, `bun` |
+| `setAt` | `string` | ISO 8601 timestamp when this was set |
+
+---
+
+## `provenance.schema.json`
+
+Metadata attached to learned or imported skills in `~/.claude/skills/learned/` and `~/.claude/skills/imported/`.
+
+| Property | Type | Description |
+|---|---|---|
+| `source` | `string` | Origin URL, file path, or identifier |
+| `created_at` | `string` | ISO 8601 creation timestamp |
+| `confidence` | `number` | Score 0–1 indicating extraction confidence |
+| `author` | `string` | Who or what produced the skill |

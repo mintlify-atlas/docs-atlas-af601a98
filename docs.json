@@ -1,72 +1,112 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "ECC",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#e3a731",
+    "light": "#77c76b",
+    "dark": "#0e0e15"
   },
   "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "https://media.brand.dev/8c619551-5e2e-4a4c-bda9-7f0240e989fc.svg",
+    "dark": "https://media.brand.dev/8c619551-5e2e-4a4c-bda9-7f0240e989fc.svg"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/affaan-m/ECC"
     }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/affaan-m/ECC"
     }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/skills",
+              "concepts/hooks",
+              "concepts/commands",
+              "concepts/agents",
+              "concepts/memory"
+            ]
+          },
+          {
+            "group": "Using ECC",
+            "pages": [
+              "guides/harness-support",
+              "guides/profiles-and-modules",
+              "guides/mcp-servers",
+              "guides/multi-agent-orchestration",
+              "guides/session-management"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/overview",
+              "security/agentshield",
+              "security/aura-trust"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "reference/cli/ecc",
+              "reference/cli/install",
+              "reference/cli/doctor-repair",
+              "reference/cli/sessions",
+              "reference/cli/orchestration"
+            ]
+          },
+          {
+            "group": "Skills Library",
+            "pages": [
+              "reference/skills/overview",
+              "reference/skills/language-framework",
+              "reference/skills/security-skills",
+              "reference/skills/agentic-patterns",
+              "reference/skills/creating-skills"
+            ]
+          },
+          {
+            "group": "Hooks Reference",
+            "pages": [
+              "reference/hooks/lifecycle",
+              "reference/hooks/hook-types",
+              "reference/hooks/memory-persistence"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/configuration/install-profiles",
+              "reference/configuration/schemas",
+              "reference/configuration/project-stack-mappings"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

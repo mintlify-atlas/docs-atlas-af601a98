@@ -1,0 +1,134 @@
+{
+  "projectType": "framework",
+  "projectName": "ECC",
+  "projectDescription": "A harness-native agent operating system that supercharges AI coding assistants (Claude Code, Codex, Cursor, Gemini, OpenCode, and more) with 260+ skills, lifecycle hooks, slash commands, multi-agent orchestration, and a modular selective-install system.",
+  "theme": "aspen",
+  "primaryColor": "#e3a731",
+  "lightColor": "#77c76b",
+  "darkColor": "#0e0e15",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/skills",
+              "concepts/hooks",
+              "concepts/commands",
+              "concepts/agents",
+              "concepts/memory"
+            ]
+          },
+          {
+            "group": "Using ECC",
+            "pages": [
+              "guides/harness-support",
+              "guides/profiles-and-modules",
+              "guides/mcp-servers",
+              "guides/multi-agent-orchestration",
+              "guides/session-management"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/overview",
+              "security/agentshield",
+              "security/aura-trust"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "reference/cli/ecc",
+              "reference/cli/install",
+              "reference/cli/doctor-repair",
+              "reference/cli/sessions",
+              "reference/cli/orchestration"
+            ]
+          },
+          {
+            "group": "Skills Library",
+            "pages": [
+              "reference/skills/overview",
+              "reference/skills/language-framework",
+              "reference/skills/security-skills",
+              "reference/skills/agentic-patterns",
+              "reference/skills/creating-skills"
+            ]
+          },
+          {
+            "group": "Hooks Reference",
+            "pages": [
+              "reference/hooks/lifecycle",
+              "reference/hooks/hook-types",
+              "reference/hooks/memory-persistence"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/configuration/install-profiles",
+              "reference/configuration/schemas",
+              "reference/configuration/project-stack-mappings"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "260+ reusable skills covering 20+ tech stacks (React, Rust, Go, Python, Swift, Laravel, Spring Boot, and more)",
+    "Lifecycle hooks (PreToolUse, PostToolUse, Stop, SessionStart/End, PreCompact) for automated quality gates and memory persistence",
+    "93 slash commands for code review, multi-agent orchestration, session management, and project workflows",
+    "66 specialized agent definitions (code reviewers, build resolvers, security auditors, MLE reviewers, etc.)",
+    "Selective install system with named profiles (minimal, core, developer, security, full) targeting 14 AI harnesses",
+    "Multi-agent orchestration with worktree lifecycle management, tmux integration, and PM2 multi-agent support",
+    "AgentShield supply-chain IOC scanning and AURA trust-check adapter for counterparty reputation",
+    "SQLite-backed state store tracking sessions, skill runs, install state, decisions, and work items",
+    "34 MCP server configurations for GitHub, Jira, databases, browsers, memory, and more",
+    "ECC 2.0 Rust control-plane (ecc2/) for production operator workflows"
+  ],
+  "publicApiSurface": [
+    "ecc install [--profile <name>] [--target <harness>] [--modules <list>]",
+    "ecc plan [--profile <name>] [--target <harness>]",
+    "ecc catalog",
+    "ecc consult \"<natural language query>\" [--target <harness>]",
+    "ecc control-pane",
+    "ecc list-installed",
+    "ecc doctor",
+    "ecc repair",
+    "ecc auto-update",
+    "ecc status",
+    "ecc platform-audit",
+    "ecc security-ioc-scan",
+    "ecc sessions",
+    "ecc work-items",
+    "ecc session-inspect",
+    "ecc loop-status",
+    "ecc uninstall",
+    "ecc-install (alias for ecc install)",
+    "ecc-control-pane (alias for ecc control-pane)",
+    "npx ecc consult \"<query>\"",
+    "install.sh --profile <name> --target <harness> [--modules <ids>]",
+    "before_settle(counterparty_did) — AURA trust-check Python API",
+    "Hooks schema: PreToolUse, PostToolUse, Stop, SessionStart, SessionEnd, PreCompact, UserPromptSubmit",
+    "Install profiles: minimal, opencode, core, developer, security, research, full",
+    "Install targets: claude, cursor, codex, gemini, opencode, zed, codebuddy, hermes, kimi, qwen, kiro, trae"
+  ]
+}

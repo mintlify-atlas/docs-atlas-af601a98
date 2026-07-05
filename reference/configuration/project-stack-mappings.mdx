@@ -1,0 +1,153 @@
+---
+title: "Project Stack Auto-Configuration Mappings"
+sidebarTitle: "Stack Mappings"
+description: "ECC detects 20 tech stacks from indicator files and auto-maps them to rules, skills, commands, and permissions — enabling zero-config project initialization via /project-init."
+---
+
+ECC's stack mapping system eliminates manual per-project configuration. When you run `/project-init` in your harness, ECC scans the current directory for indicator files and automatically selects the matching rules, skills, commands, and shell permission policies for your tech stack. Twenty stacks are supported out of the box, defined in `config/project-stack-mappings.json` (schema version 1).
+
+## How Stack Detection Works
+
+<Steps>
+  <Step title="Scan indicator files">
+    ECC scans the project root for the indicator files defined for each stack. Indicators can match by filename (e.g., `tsconfig.json`) or by filename plus content substring (e.g., `package.json` containing `"react":`).
+  </Step>
+  <Step title="Resolve stack">
+    The first matching stack is selected. Multiple stacks can match; ECC merges their skill and command sets.
+  </Step>
+  <Step title="Apply configuration">
+    ECC activates the mapped rules, loads the listed skills into your harness context, and sets up the standard build/test/lint/format commands and shell permission allow/deny lists.
+  </Step>
+</Steps>
+
+## All 20 Stack Mappings
+
+| Stack ID | Name | Indicator Files |
+|---|---|---|
+| `typescript` | TypeScript / JavaScript | `tsconfig.json`, `tsconfig.*.json`, `package.json` with `typescript` |
+| `javascript` | JavaScript (Node.js) | `package.json`, `.eslintrc*`, `eslint.config.*` |
+| `react` | React | `package.json` with `"react":` |
+| `nextjs` | Next.js | `next.config.*`, `package.json` with `"next":` |
+| `golang` | Go | `go.mod`, `go.sum` |
+| `python` | Python | `pyproject.toml`, `requirements.txt`, `setup.py`, `Pipfile`, `setup.cfg` |
+| `rust` | Rust | `Cargo.toml` |
+| `java` | Java | `pom.xml`, `build.gradle` |
+| `springboot` | Spring Boot | `pom.xml` with `spring-boot`, `build.gradle` with `spring-boot` |
+| `kotlin` | Kotlin | `build.gradle.kts`, `settings.gradle.kts` |
+| `swift` | Swift / SwiftUI | `Package.swift`, `*.xcodeproj`, `*.xcworkspace` |
+| `dart-flutter` | Flutter / Dart | `pubspec.yaml` |
+| `php-laravel` | Laravel / PHP | `composer.json`, `artisan` |
+| `ruby` | Ruby / Rails | `Gemfile` |
+| `csharp-dotnet` | C# / .NET | `*.csproj`, `*.sln` |
+| `cpp` | C / C++ | `CMakeLists.txt`, `Makefile` |
+| `perl` | Perl | `cpanfile`, `Makefile.PL` |
+| `django` | Django | `manage.py`, `requirements.txt` with `django` |
+| `android` | Android | `AndroidManifest.xml`, `build.gradle` with `com.android` |
+| `docker` | Docker / Compose | `Dockerfile`, `docker-compose.yml`, `compose.yml` |
+
+## What Each Mapping Configures
+
+Each stack entry defines four configuration areas:
+
+<AccordionGroup>
+  <Accordion title="TypeScript — Full configuration example">
+    ```json
+    {
+      "id": "typescript",
+      "name": "TypeScript / JavaScript",
+      "indicators": [
+        { "file": "tsconfig.json" },
+        { "file": "package.json", "contains": "typescript" }
+      ],
+      "rules": ["common", "typescript"],
+      "skills": [
+        "coding-standards",
+        "tdd-workflow",
+        "verification-loop"
+      ],
+      "commands": {
+        "build": ["npx tsc --noEmit", "npm run build"],
+        "test": ["npm test", "npx jest", "npx vitest"],
+        "lint": ["npx eslint .", "npx tsc --noEmit"],
+        "format": ["npx prettier --write ."]
+      },
+      "permissions": {
+        "allow": ["npx tsc", "npx eslint", "npx prettier", "npm test", "npm run *"],
+        "deny": ["npm publish"]
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="React — Skills activated">
+    React projects get the full frontend skill stack in addition to TypeScript basics:
+
+    **Rules:** `common`, `typescript`, `web`, `react`
+
+    **Skills activated:**
+    - `coding-standards`
+    - `frontend-patterns`
+    - `react-patterns`
+    - `react-performance`
+    - `react-testing`
+    - `accessibility`
+    - `tdd-workflow`
+    - `verification-loop`
+  </Accordion>
+
+  <Accordion title="Rust — Build and test commands">
+    **Indicators:** `Cargo.toml`
+
+    **Rules:** `common`, `rust`
+
+    **Skills:** `coding-standards`, `rust-patterns`, `rust-testing`, `tdd-workflow`
+
+    **Commands:**
+    - build: `cargo build`, `cargo check`
+    - test: `cargo test`
+    - lint: `cargo clippy`
+    - format: `cargo fmt`
+
+    **Permissions allow:** `cargo build`, `cargo test`, `cargo clippy`, `cargo fmt`, `cargo run`
+  </Accordion>
+
+  <Accordion title="Python / Django — Framework-aware detection">
+    Python is detected by `pyproject.toml`, `requirements.txt`, `setup.py`, or `Pipfile`.
+
+    Django gets additional detection: `manage.py` present + Django in requirements.
+
+    **Django skills:** `django-patterns`, `django-tdd`, `django-verification`, `django-security`, `coding-standards`
+
+    **Django commands:**
+    - build: `python manage.py check`
+    - test: `python manage.py test`, `pytest`
+    - lint: `flake8`, `ruff check .`
+    - format: `black .`, `ruff format .`
+  </Accordion>
+</AccordionGroup>
+
+## Triggering Auto-Configuration
+
+Run `/project-init` in your AI harness after installing ECC:
+
+```
+/project-init
+```
+
+ECC scans the current directory, selects matching stacks, and activates the corresponding configuration for the session.
+
+## Overriding Auto-Detection
+
+To use different skills than what the auto-detector selects, pass explicit `--include` / `--exclude` flags at install time:
+
+```bash
+# Install for a Python project but skip Perl skills
+npx ecc install --profile developer --include lang:python --exclude lang:perl --target claude
+
+# Add Django framework skills explicitly
+npx ecc install --include framework:django --target claude
+```
+
+<Tip>
+For monorepos with multiple languages, run `/project-init` from each subdirectory, or use `--include` to manually specify all the languages your project uses.
+</Tip>

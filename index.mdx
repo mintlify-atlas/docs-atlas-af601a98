@@ -1,20 +1,106 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "ECC: Harness-Native Agent Operating System"
+sidebarTitle: "Home"
+description: "ECC supercharges AI coding assistants with 260+ skills, lifecycle hooks, slash commands, and multi-agent orchestration across Claude Code, Codex, Cursor, Gemini, and more."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+ECC is the harness-native agent operating system for AI-assisted development. It installs directly into your AI coding assistant — Claude Code, Codex, Cursor, Gemini CLI, OpenCode, or Zed — and unlocks a complete workflow stack: reusable skills, event-driven hooks, slash commands, specialized agents, and multi-agent orchestration. Start with a minimal two-command install and grow into production-grade operator workflows.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install ECC in two commands and run your first skill in under five minutes.
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Full install options: profiles, targets, selective modules, and Windows/macOS/Linux instructions.
+  </Card>
+  <Card title="Skills" icon="bolt" href="/concepts/skills">
+    260+ reusable workflow bundles covering every major language and framework.
+  </Card>
+  <Card title="Hooks" icon="webhook" href="/concepts/hooks">
+    Event-driven automations that fire on tool calls, session lifecycle, and quality gates.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What ECC Gives You
+
+ECC turns any supported AI harness into a disciplined engineering environment with five core primitives:
+
+<CardGroup cols={3}>
+  <Card title="Skills" icon="brain" href="/concepts/skills">
+    Scoped workflow bundles with reusable prompts, codemaps, and supporting files for every tech stack.
+  </Card>
+  <Card title="Hooks" icon="plug" href="/concepts/hooks">
+    Lifecycle automations for PreToolUse, PostToolUse, Stop, SessionStart, and PreCompact events.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/concepts/commands">
+    93 slash-command shims for code review, orchestration, session management, and more.
+  </Card>
+  <Card title="Agents" icon="robot" href="/concepts/agents">
+    66 specialized sub-agents — reviewers, build resolvers, security auditors, and planners.
+  </Card>
+  <Card title="Memory" icon="database" href="/concepts/memory">
+    SQLite-backed state store with session persistence, skill run history, and decision tracking.
+  </Card>
+  <Card title="Orchestration" icon="diagram-project" href="/guides/multi-agent-orchestration">
+    Worktree lifecycle management, tmux integration, and PM2 multi-agent coordination.
+  </Card>
+</CardGroup>
+
+## Get Started in Minutes
+
+<Steps>
+  <Step title="Install ECC">
+    Run the installer with your chosen profile and target harness:
+    ```bash
+    npx ecc install --profile minimal --target claude
+    ```
+  </Step>
+  <Step title="Consult the advisor">
+    Not sure which components you need? Ask ECC to recommend them:
+    ```bash
+    npx ecc consult "security reviews and TypeScript projects" --target claude
+    ```
+  </Step>
+  <Step title="Browse your skills">
+    List what's installed and verify your setup:
+    ```bash
+    npx ecc list-installed
+    npx ecc status
+    ```
+  </Step>
+  <Step title="Start building">
+    Open your AI harness and invoke a skill or slash command — for example `/tdd-workflow` in Claude Code — and let ECC guide the session.
+  </Step>
+</Steps>
+
+## Supported Harnesses
+
+ECC targets 14 AI harnesses out of the box. Install once, configure for each:
+
+<CardGroup cols={4}>
+  <Card title="Claude Code" icon="code" href="/guides/harness-support" />
+  <Card title="Codex" icon="square-terminal" href="/guides/harness-support" />
+  <Card title="Cursor" icon="arrow-pointer" href="/guides/harness-support" />
+  <Card title="Gemini CLI" icon="gem" href="/guides/harness-support" />
+  <Card title="OpenCode" icon="brackets-curly" href="/guides/harness-support" />
+  <Card title="Zed" icon="z" href="/guides/harness-support" />
+  <Card title="Kimi" icon="moon" href="/guides/harness-support" />
+  <Card title="Qwen" icon="wand-magic-sparkles" href="/guides/harness-support" />
+</CardGroup>
+
+## Explore the Docs
+
+<CardGroup cols={2}>
+  <Card title="Profiles & Modules" icon="sliders" href="/guides/profiles-and-modules">
+    Understand the seven install profiles (minimal → full) and 32 composable modules.
+  </Card>
+  <Card title="MCP Servers" icon="server" href="/guides/mcp-servers">
+    34 pre-configured MCP server entries for GitHub, Jira, databases, browsers, and memory.
+  </Card>
+  <Card title="Security Guide" icon="shield" href="/security/overview">
+    AgentShield IOC scanning, AURA trust checks, and agentic security best practices.
+  </Card>
+  <Card title="CLI Reference" icon="rectangle-terminal" href="/reference/cli/ecc">
+    Every `ecc` command documented with flags, defaults, and real output examples.
+  </Card>
+</CardGroup>

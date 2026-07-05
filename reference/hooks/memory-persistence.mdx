@@ -1,0 +1,144 @@
+---
+title: "Memory Persistence Hooks: State Across Sessions"
+sidebarTitle: "Memory Persistence"
+description: "ECC's memory-persistence hook bundle uses SessionStart, PreCompact, and PostToolUse events to load, save, and track agent state across harness restarts."
+---
+
+ECC's memory-persistence hooks form a lifecycle contract that keeps agent context coherent across session restarts and context compactions. Rather than starting each session cold, the `session:start` hook loads a bounded snapshot of prior state — active work items, recent decisions, session metadata — while `pre:compact` saves a fresh snapshot before the harness truncates history. This design prevents context loss without flooding the context window.
+
+## Lifecycle Contract
+
+The full memory-persistence hook table, sourced from `hooks/memory-persistence/`:
+
+| Event | Hook ID | Purpose | Blocking |
+|---|---|---|---|
+| `SessionStart` | `session:start` | Load bounded prior context and project metadata | No |
+| `PreCompact` | `pre:compact` | Save state before compaction | No |
+| `PreToolUse` | `pre:observe:continuous-learning` | Capture tool intent for learning signals | No |
+| `PostToolUse` | `post:observe:continuous-learning` | Capture tool result for learning signals | No |
+| `PostToolUse` | `post:session-activity-tracker` | Record tool and file activity for ECC2 metrics | No |
+| `Stop` | `stop:format-typecheck` | Batch quality gate after edits | Yes (on hook failure) |
+| `Stop` | `stop:check-console-log` | Audit modified files for debug logging | Warn/error by hook output |
+
+## Session Execution Flow
+
+```
+Session begins
+      ↓
+SessionStart → session:start
+  • Load prior context snapshot (bounded to ECC_SESSION_START_MAX_CHARS)
+  • Detect project state and package manager
+  • Prepare session metadata
+
+...agent work...
+
+Each tool call:
+  PreToolUse → pre:observe:continuous-learning (capture intent)
+  PostToolUse → post:observe:continuous-learning (capture result)
+             → post:session-activity-tracker (metrics)
+
+Context nearing limit:
+  PreCompact → pre:compact
+  • Save current session snapshot to SQLite
+  • Export active skill runs and pending decisions
+
+Agent responds:
+  Stop → stop:format-typecheck (quality gate)
+       → stop:check-console-log (debug log audit)
+
+Session ends → SessionEnd
+  • Final state persist
+  • Cleanup log
+```
+
+## Bounded Context Loading
+
+The `session:start` hook loads only a relevant snapshot — not the full history. This is the key design choice that prevents context window exhaustion in long-running or frequently-restarted sessions.
+
+<Tip>
+Set `ECC_SESSION_START_MAX_CHARS` to tune how much prior context is loaded. Smaller values preserve more of the context window for active work; larger values give the agent richer history to draw on.
+</Tip>
+
+```bash
+# Default: 8000 characters
+export ECC_SESSION_START_MAX_CHARS=8000
+
+# Tighter for small context windows
+export ECC_SESSION_START_MAX_CHARS=3000
+
+# Disable session context loading entirely
+export ECC_SESSION_START_CONTEXT=off
+```
+
+## What Gets Persisted
+
+<AccordionGroup>
+  <Accordion title="Session snapshot (PreCompact / SessionEnd)">
+    The `pre:compact` and session-end hooks save:
+    - Session ID, harness, repo root, start time
+    - Active skill runs (in-progress, with tokens used)
+    - Pending decisions (title, rationale, alternatives)
+    - Current work items (linked Linear, GitHub, handoff items)
+    - Recent tool-use observations (for continuous learning)
+  </Accordion>
+
+  <Accordion title="Tool observations (PostToolUse)">
+    The `post:observe:continuous-learning` hook captures:
+    - Tool name and input (truncated for token safety)
+    - Tool output summary
+    - Timestamp and session ID
+    
+    These observations feed the continuous-learning skill, which extracts patterns at the end of a session for future skill evolution.
+  </Accordion>
+
+  <Accordion title="Activity metrics (PostToolUse)">
+    The `post:session-activity-tracker` hook records for ECC2 metrics:
+    - Tool name and invocation count
+    - File paths touched
+    - Session ID reference
+    - Timestamp
+    
+    These metrics are visible in `npx ecc status` and the ECC2 control pane.
+  </Accordion>
+</AccordionGroup>
+
+## Script Implementations
+
+The hooks delegate to scripts in `scripts/hooks/`:
+
+| Script | Role |
+|---|---|
+| `session-start.js` | Loads bounded prior context, detects project state |
+| `pre-compact.js` | Captures state snapshot before context compaction |
+| `session-end.js` | Persists session-end summaries from transcript metadata |
+| `observe-runner.js` | Records tool-use observations for continuous learning |
+| `session-activity-tracker.js` | Records tool usage and file activity for ECC2 |
+
+## Installation
+
+Memory-persistence hooks are part of the `hooks-runtime` module, included in the `core` profile and above:
+
+```bash
+# Install with core profile (recommended)
+npx ecc install --profile core --target claude
+
+# Or install just the hooks module
+npx ecc install --modules hooks-runtime --target claude
+```
+
+## Operator Privacy Defaults
+
+ECC's memory-persistence design follows these defaults:
+
+- **Local only** — all persistence goes to the local SQLite state store, never to hosted services unless you explicitly enable an integration
+- **Transcript-safe** — no raw transcripts are exported; only structured summaries and observations
+- **Opt-out available** — disable via `ECC_SESSION_START_CONTEXT=off` or `ECC_DISABLED_HOOKS`
+- **Profile-gated** — all hooks respect `ECC_HOOK_PROFILE` (minimal/standard/strict)
+
+```bash
+# Disable all memory persistence hooks
+export ECC_DISABLED_HOOKS="session:start,pre:compact,post:observe:continuous-learning,post:session-activity-tracker"
+
+# Or use minimal profile (essential lifecycle only)
+export ECC_HOOK_PROFILE=minimal
+```

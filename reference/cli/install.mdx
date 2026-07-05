@@ -1,0 +1,338 @@
+---
+title: "ecc install: Install and Plan ECC Deployments"
+sidebarTitle: "install / plan"
+description: "Reference for ecc install, ecc plan, ecc catalog, and ecc consult — the commands for deploying and discovering ECC content into AI harnesses."
+---
+
+The `ecc install` family of commands handles everything from deploying a named profile to a specific AI harness, to inspecting what would be installed, to discovering all available component IDs. All four commands (`install`, `plan`, `catalog`, `consult`) read the same bundled manifest files — `manifests/install-profiles.json` and `manifests/install-modules.json` — and share the same harness target list.
+
+---
+
+## `ecc install`
+
+Deploy ECC content into a supported AI harness target. `ecc install` resolves a profile or explicit module list against the bundled manifests, adapts the file set for the chosen target, copies files into the correct target directory, and writes an install-state record so subsequent `doctor`, `repair`, and `auto-update` calls can track the installation.
+
+### Usage
+
+```bash
+ecc install [--profile <name>] [--target <harness>] [options]
+ecc install --modules <id,id,...> --target <harness>
+ecc install --include <selector> --exclude <selector> --target <harness>
+```
+
+When invoked without a command (i.e. `ecc typescript`), positional language names are routed to `ecc install` for legacy compatibility.
+
+### Flags
+
+<ParamField query="--profile" type="string">
+  Named install profile to resolve. Profiles map to curated sets of modules.
+
+  Available profiles:
+
+  | Profile | Description |
+  |---|---|
+  | `minimal` | Smallest useful footprint — core rules only |
+  | `opencode` | Tuned defaults for the OpenCode harness |
+  | `core` | Standard rules, hooks, and baseline skills |
+  | `developer` | Full developer workflow with TDD, hooks, and MCP patterns |
+  | `security` | Security-focused rules, skills, and audit hooks |
+  | `research` | Research and API documentation modules |
+  | `full` | All available modules for the selected target |
+</ParamField>
+
+<ParamField query="--target" type="string">
+  The AI harness to install into. Determines the destination directory and
+  adapter used for file placement.
+
+  | Target | Install root |
+  |---|---|
+  | `claude` | `~/.claude/` (global) |
+  | `claude-project` | `./.claude/` (per-project) |
+  | `cursor` | `./.cursor/` |
+  | `codex` | `~/.codex/` |
+  | `gemini` | `./.gemini/` |
+  | `opencode` | `~/.opencode/` |
+  | `zed` | `./.zed/` |
+  | `codebuddy` | `./.codebuddy/` |
+  | `hermes` | `~/.hermes/` |
+  | `kimi` | `./.kimi/` |
+  | `qwen` | `~/.qwen/` |
+  | `kiro` | project-local Kiro config directory |
+  | `trae` | project-local Trae config directory |
+  | `antigravity` | `./.agent/` |
+
+  Defaults to `claude` when `--target` is omitted.
+</ParamField>
+
+<ParamField query="--modules" type="string">
+  Comma-separated list of explicit module IDs to install, bypassing profile
+  resolution. Use `ecc catalog` or `ecc plan --list-modules` to discover
+  available module IDs.
+
+  ```bash
+  ecc install --modules security,research-apis,tdd --target claude
+  ```
+</ParamField>
+
+<ParamField query="--include" type="string">
+  Include an additional user-facing component by its selector ID, such as
+  `capability:security` or `lang:python`. Repeatable (pass `--include` multiple
+  times). May be combined with `--profile` or `--modules`.
+
+  ```bash
+  ecc install --profile core --include capability:security --target claude
+  ```
+</ParamField>
+
+<ParamField query="--exclude" type="string">
+  Exclude a user-facing component by its selector ID. Repeatable. Use to strip
+  unwanted modules from an otherwise complete profile.
+
+  ```bash
+  ecc install --profile full --exclude lang:perl --target claude
+  ```
+</ParamField>
+
+<ParamField query="--with" type="string">
+  Alias for `--include` used in some legacy call sites.
+</ParamField>
+
+<ParamField query="--without" type="string">
+  Alias for `--exclude` used in some legacy call sites.
+</ParamField>
+
+<ParamField query="--skills" type="string">
+  Install one or more skill directories by ID, e.g.
+  `continuous-learning-v2`. Comma-separated. IDs are automatically prefixed
+  with `skill:` if not already present.
+
+  ```bash
+  ecc install --skills continuous-learning-v2 --target claude
+  ```
+</ParamField>
+
+<ParamField query="--locale" type="string">
+  Install translated documentation to
+  `~/.claude/docs/<locale>/` (or `./.claude/docs/<locale>/` for
+  `claude-project`). Supported only on `claude` and `claude-project` targets.
+  Can be combined with `--profile` or `--include`.
+</ParamField>
+
+<ParamField query="--config" type="string">
+  Load the install intent from an `ecc-install.json` configuration file. When
+  `ecc-install.json` is present in the project root it is auto-detected;
+  `--config` overrides that path.
+</ParamField>
+
+<ParamField query="--dry-run" type="flag">
+  Show the resolved install plan — file copy operations, target directory, and
+  install-state path — without writing any files. Equivalent to running
+  `ecc plan` for the same arguments.
+</ParamField>
+
+<ParamField query="--json" type="flag">
+  Emit a machine-readable JSON object containing either the dry-run plan or the
+  applied result instead of the human-readable summary.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+```bash Minimal install
+ecc install --profile minimal --target claude
+```
+
+```bash Developer profile for Codex
+ecc install --profile developer --target codex
+```
+
+```bash Explicit modules
+ecc install --modules security,research-apis --target claude
+```
+
+```bash Include / exclude selectors
+ecc install --profile full \
+  --include capability:security \
+  --exclude lang:perl \
+  --target claude
+```
+
+```bash Per-project install
+ecc install --profile core --target claude-project
+```
+
+```bash Dry-run preview
+ecc install --profile developer --target cursor --dry-run
+```
+
+```bash JSON output
+ecc install --profile minimal --target claude --json
+```
+</CodeGroup>
+
+### Output
+
+Human-readable output reports the resolved plan followed by the list of file operations and the path where install-state was written:
+
+```
+Applying install plan:
+
+Mode: profile
+Target: claude
+Adapter: claude-global
+Install root: /Users/you/.claude
+Install-state: /Users/you/.claude/install-state/ecc-install-state.json
+Profile: developer
+Selected modules: tdd, hooks-core, mcp-patterns, security, ...
+Operations: 42
+
+Planned file operations:
+- rules/ecc/core.md -> /Users/you/.claude/rules/ecc/core.md
+- skills/ecc/tdd.md -> /Users/you/.claude/skills/ecc/tdd.md
+...
+
+Done. Install-state written to /Users/you/.claude/install-state/ecc-install-state.json
+```
+
+---
+
+## `ecc plan`
+
+Inspect what a profile or module set would install — including selected modules, skipped modules (excluded by the target adapter), and the full file-operation list — without writing any files or mutating targets.
+
+### Usage
+
+```bash
+ecc plan --list-profiles
+ecc plan --list-modules
+ecc plan --list-components [--family <family>] [--target <target>]
+ecc plan --profile <name> [--target <target>] [--json]
+ecc plan --modules <id,id,...> [--target <target>] [--json]
+```
+
+### Flags
+
+<ParamField query="--list-profiles" type="flag">
+  Print all available install profiles with their module counts and descriptions.
+</ParamField>
+
+<ParamField query="--list-modules" type="flag">
+  Print all install modules with their kind, supported targets, default-install
+  flag, cost, and stability metadata.
+</ParamField>
+
+<ParamField query="--list-components" type="flag">
+  Print all user-facing install components. Filter by `--family` or `--target`.
+</ParamField>
+
+<ParamField query="--family" type="string">
+  Filter `--list-components` output by component family, such as `language`,
+  `capability`, or `framework`.
+</ParamField>
+
+<ParamField query="--profile" type="string">
+  Resolve a named profile and print the selected modules, skipped modules (for
+  the given `--target`), and the operation plan.
+</ParamField>
+
+<ParamField query="--modules" type="string">
+  Resolve explicit comma-separated module IDs and print the plan.
+</ParamField>
+
+<ParamField query="--target" type="string">
+  Filter the resolved plan for a specific harness target so skipped modules
+  (those not supported by the adapter) are highlighted.
+</ParamField>
+
+<ParamField query="--json" type="flag">
+  Emit machine-readable JSON instead of the human-readable plan summary.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+```bash List all profiles
+ecc plan --list-profiles
+```
+
+```bash Resolve developer profile for Cursor
+ecc plan --profile developer --target cursor
+```
+
+```bash Inspect specific modules
+ecc plan --modules security,tdd --target claude --json
+```
+
+```bash Browse components by family
+ecc plan --list-components --family language
+```
+</CodeGroup>
+
+---
+
+## `ecc catalog`
+
+Discover all available profiles, components, and module IDs from the bundled manifests. No flags are required — `catalog` subcommands give you a browsable view of everything installable.
+
+### Usage
+
+```bash
+ecc catalog profiles
+ecc catalog components [--family <family>]
+ecc catalog show <component-id>
+```
+
+### Examples
+
+<CodeGroup>
+```bash List all profiles
+ecc catalog profiles
+```
+
+```bash Browse language components
+ecc catalog components --family language
+```
+
+```bash Inspect a specific component
+ecc catalog show framework:nextjs
+```
+</CodeGroup>
+
+<Tip>
+  Pipe `ecc catalog components` through `grep` or `jq` to find the exact
+  component ID for a `--include` or `--exclude` selector before running
+  `ecc install`.
+</Tip>
+
+---
+
+## `ecc consult`
+
+Recommend ECC components, profiles, and module IDs based on a plain-English description of your project or workflow. `ecc consult` reads the manifest metadata and returns a ranked list of matching components.
+
+### Usage
+
+```bash
+ecc consult "<query>" [--target <harness>]
+```
+
+### Examples
+
+<CodeGroup>
+```bash Security-sensitive API work
+ecc consult "I work on security-sensitive Python APIs"
+```
+
+```bash TypeScript monorepo
+ecc consult "TypeScript monorepo with React" --target cursor
+```
+
+```bash Focused query
+ecc consult "security reviews"
+```
+</CodeGroup>
+
+<Note>
+  `ecc consult` is a recommendation tool — it does not install anything. Pass
+  the suggested profile or module IDs to `ecc install` to apply them.
+</Note>
