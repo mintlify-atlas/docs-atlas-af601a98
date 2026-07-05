@@ -142,38 +142,83 @@ The central ECC state store. Schema ID: `ecc.state-store.v1`. All tables are arr
   <Accordion title="skillRuns">
     | Field | Type | Description |
     |---|---|---|
+    | `id` | `string` | Unique skill run ID |
     | `skillId` | `string` | Skill identifier |
-    | `version` | `string` | Skill version |
+    | `skillVersion` | `string` | Skill version |
     | `sessionId` | `string` | Parent session ID |
+    | `taskDescription` | `string` | Description of the task executed |
     | `outcome` | `string` | `success`, `failure`, `partial` |
     | `failureReason` | `string` | Error message if outcome is `failure` |
     | `tokensUsed` | `integer` | Approximate tokens consumed |
     | `durationMs` | `integer` | Wall-clock duration in milliseconds |
     | `userFeedback` | `string` | Optional feedback captured at session end |
+    | `createdAt` | `string` | ISO 8601 creation timestamp |
+  </Accordion>
+
+  <Accordion title="skillVersions">
+    | Field | Type | Description |
+    |---|---|---|
+    | `skillId` | `string` | Skill identifier |
+    | `version` | `string` | Version string |
+    | `contentHash` | `string` | Hash of the skill content |
+    | `amendmentReason` | `string` | Why this version was created (nullable) |
+    | `promotedAt` | `string` | ISO 8601 timestamp when promoted (nullable) |
+    | `rolledBackAt` | `string` | ISO 8601 timestamp when rolled back (nullable) |
   </Accordion>
 
   <Accordion title="decisions">
     | Field | Type | Description |
     |---|---|---|
+    | `id` | `string` | Unique decision ID |
+    | `sessionId` | `string` | Session that recorded this decision |
     | `title` | `string` | Decision title |
     | `rationale` | `string` | Why this decision was made |
     | `alternatives` | `array` | Other options considered |
-    | `supersedes` | `string` | ID of a prior decision this replaces |
+    | `supersedes` | `string` | ID of a prior decision this replaces (nullable) |
     | `status` | `string` | `active`, `superseded`, `reversed` |
+    | `createdAt` | `string` | ISO 8601 creation timestamp |
+  </Accordion>
+
+  <Accordion title="installState">
+    | Field | Type | Description |
+    |---|---|---|
+    | `targetId` | `string` | Harness target ID |
+    | `targetRoot` | `string` | Absolute path to the harness config root |
+    | `profile` | `string` | Profile name used (nullable) |
+    | `modules` | `array` | Module IDs that were installed |
+    | `operations` | `array` | File operation records |
+    | `installedAt` | `string` | ISO 8601 install timestamp |
+    | `sourceVersion` | `string` | ECC version at install time (nullable) |
+  </Accordion>
+
+  <Accordion title="governanceEvents">
+    | Field | Type | Description |
+    |---|---|---|
+    | `id` | `string` | Unique event ID |
+    | `sessionId` | `string` | Associated session ID (nullable) |
+    | `eventType` | `string` | Type of governance event |
+    | `payload` | `any` | Event payload (JSON value) |
+    | `resolvedAt` | `string` | ISO 8601 resolution timestamp (nullable) |
+    | `resolution` | `string` | Resolution description (nullable) |
+    | `createdAt` | `string` | ISO 8601 creation timestamp |
   </Accordion>
 
   <Accordion title="workItems">
     | Field | Type | Description |
     |---|---|---|
+    | `id` | `string` | Unique work item ID |
     | `source` | `string` | `linear`, `github`, `handoff`, `manual` |
-    | `sourceId` | `string` | External ID (e.g., GitHub issue number) |
+    | `sourceId` | `string` | External ID (e.g., GitHub issue number, nullable) |
     | `title` | `string` | Work item title |
     | `status` | `string` | Current status |
-    | `priority` | `string` | Priority level |
-    | `url` | `string` | Link to external tracker |
-    | `owner` | `string` | Assignee |
-    | `repoRoot` | `string` | Project this item belongs to |
-    | `sessionId` | `string` | Session that last touched this item |
+    | `priority` | `string` | Priority level (nullable) |
+    | `url` | `string` | Link to external tracker (nullable) |
+    | `owner` | `string` | Assignee (nullable) |
+    | `repoRoot` | `string` | Project this item belongs to (nullable) |
+    | `sessionId` | `string` | Session that last touched this item (nullable) |
+    | `metadata` | `any` | Arbitrary metadata (JSON value) |
+    | `createdAt` | `string` | ISO 8601 creation timestamp |
+    | `updatedAt` | `string` | ISO 8601 last-updated timestamp |
   </Accordion>
 </AccordionGroup>
 
@@ -203,12 +248,12 @@ Defines the shape of an ECC plugin manifest (used by Codex plugin marketplace in
 | `repository` | `string` | Source repository URL |
 | `license` | `string` | SPDX license identifier |
 | `keywords` | `array<string>` | Searchable keywords |
-| `skills` | `string\|array` | Skill paths |
-| `commands` | `string\|array` | Command paths |
+| `skills` | `array<string>` | Skill paths |
+| `commands` | `array<string>` | Command paths |
 | `mcpServers` | `string\|array\|object` | MCP server definitions |
-| `features.agents` | — | Agent definitions |
-| `features.commands` | — | Command definitions |
-| `features.skills` | — | Skill definitions |
+| `features.agents` | `integer` | Number of agent definitions |
+| `features.commands` | `integer` | Number of command definitions |
+| `features.skills` | `integer` | Number of skill definitions |
 | `features.configAssets` | — | Config file assets |
 | `features.hookEvents` | `array` | Hook event types this plugin uses |
 | `features.customTools` | `array` | Custom tool definitions |

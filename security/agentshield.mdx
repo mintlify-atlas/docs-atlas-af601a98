@@ -1,7 +1,7 @@
 ---
 title: "AgentShield: Supply-Chain IOC Scanning for AI Agents"
 sidebarTitle: "AgentShield"
-description: "AgentShield scans npm dependencies, AI-tool persistence surfaces, and config files for active supply-chain indicators of compromise (IOCs) before and during agent sessions."
+description: "AgentShield scans npm/PyPI dependencies and AI-tool persistence paths for supply-chain IOCs before compromised artifacts can affect a live agent session."
 ---
 
 The supply chain is the first attack surface in any agentic workflow. Before your agent runs a single tool call, the npm packages it loaded, the MCP configs it trusts, and the hook scripts it executes may already be compromised. AgentShield is ECC's automated IOC scanner for exactly this layer: it checks dependency manifests, lockfiles, installed package payloads, and AI-tool persistence paths against a catalog of active supply-chain indicators — raising findings before a compromised artifact can affect a live agent session.

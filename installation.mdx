@@ -1,5 +1,5 @@
 ---
-title: "Install ECC across harnesses and environments"
+title: "ECC Installation: All Targets, Profiles, and Modules"
 sidebarTitle: "Installation"
 description: "Full installation guide for ECC: profiles, module selection, supported targets, Windows/macOS/Linux instructions, and upgrade/uninstall procedures."
 ---
@@ -245,7 +245,7 @@ Available module IDs (from `manifests/install-modules.json`):
 
 ## Include and Exclude Syntax
 
-The installer supports capability-tagged include/exclude flags for fine-grained selection within a profile:
+The installer supports capability-tagged `--with` and `--without` flags for fine-grained selection within a profile:
 
 ```bash
 # Add machine-learning capability on top of a minimal profile
@@ -255,7 +255,7 @@ npx ecc install --profile minimal --target claude --with capability:machine-lear
 npx ecc install --profile core --target claude --without baseline:hooks
 
 # Exclude a specific language pack
-npx ecc install --profile developer --target claude --exclude lang:perl
+npx ecc install --profile developer --target claude --without lang:perl
 ```
 
 Include/exclude tags follow the pattern `(baseline|lang|framework|capability):<name>`.

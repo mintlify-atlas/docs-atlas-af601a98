@@ -29,21 +29,21 @@ ECC's stack mapping system eliminates manual per-project configuration. When you
 | `react` | React | `package.json` with `"react":` |
 | `nextjs` | Next.js | `next.config.*`, `package.json` with `"next":` |
 | `golang` | Go | `go.mod`, `go.sum` |
-| `python` | Python | `pyproject.toml`, `requirements.txt`, `setup.py`, `Pipfile`, `setup.cfg` |
-| `rust` | Rust | `Cargo.toml` |
-| `java` | Java | `pom.xml`, `build.gradle` |
-| `springboot` | Spring Boot | `pom.xml` with `spring-boot`, `build.gradle` with `spring-boot` |
-| `kotlin` | Kotlin | `build.gradle.kts`, `settings.gradle.kts` |
-| `swift` | Swift / SwiftUI | `Package.swift`, `*.xcodeproj`, `*.xcworkspace` |
-| `dart-flutter` | Flutter / Dart | `pubspec.yaml` |
-| `php-laravel` | Laravel / PHP | `composer.json`, `artisan` |
-| `ruby` | Ruby / Rails | `Gemfile` |
-| `csharp-dotnet` | C# / .NET | `*.csproj`, `*.sln` |
-| `cpp` | C / C++ | `CMakeLists.txt`, `Makefile` |
-| `perl` | Perl | `cpanfile`, `Makefile.PL` |
-| `django` | Django | `manage.py`, `requirements.txt` with `django` |
-| `android` | Android | `AndroidManifest.xml`, `build.gradle` with `com.android` |
-| `docker` | Docker / Compose | `Dockerfile`, `docker-compose.yml`, `compose.yml` |
+| `python` | Python | `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements.txt`, `Pipfile`, `poetry.lock` |
+| `rust` | Rust | `Cargo.toml`, `Cargo.lock` |
+| `java` | Java | `pom.xml`, `build.gradle`, `build.gradle.kts` |
+| `springboot` | Spring Boot (Java/Kotlin) | `pom.xml` with `spring-boot`, `build.gradle` with `spring-boot`, `build.gradle.kts` with `spring-boot` |
+| `kotlin` | Kotlin | `build.gradle.kts`, `settings.gradle.kts`, `build.gradle` with `kotlin` |
+| `swift` | Swift / SwiftUI | `Package.swift`, `*.xcodeproj`, `*.xcworkspace`, `Podfile` |
+| `dart-flutter` | Dart / Flutter | `pubspec.yaml`, `pubspec.lock` |
+| `php-laravel` | PHP / Laravel | `composer.json`, `artisan`, `composer.lock` |
+| `ruby` | Ruby / Rails | `Gemfile`, `Gemfile.lock`, `Rakefile` |
+| `csharp-dotnet` | C# / .NET | `*.csproj`, `*.sln`, `global.json` |
+| `cpp` | C / C++ | `CMakeLists.txt`, `Makefile`, `meson.build`, `*.vcxproj` |
+| `perl` | Perl | `cpanfile`, `Makefile.PL`, `Build.PL`, `dist.ini` |
+| `django` | Django (Python) | `manage.py`, `requirements.txt` with `django`, `pyproject.toml` with `django` |
+| `android` | Android (Kotlin/Java) | `settings.gradle.kts` with `android`, `build.gradle` with `android`, `AndroidManifest.xml` |
+| `docker` | Docker / Containerized | `Dockerfile`, `docker-compose.yml`, `docker-compose.yaml`, `compose.yml`, `compose.yaml` |
 
 ## What Each Mapping Configures
 

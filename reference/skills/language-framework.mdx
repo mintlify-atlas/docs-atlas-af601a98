@@ -1,7 +1,7 @@
 ---
 title: "Language and Framework Skills Reference"
 sidebarTitle: "Language & Framework"
-description: "ECC's language and framework skills cover TypeScript, Python, Go, Rust, Java, Swift, Kotlin, PHP, C#, C++, Dart/Flutter, and 10 major frameworks."
+description: "ECC's language and framework skills cover TypeScript, Python, Go, Rust, Java, Swift, Kotlin, ArkTS, C#, C++, Dart/Flutter, and 9 major frameworks."
 ---
 
 ECC's language and framework skills are the foundation of most installs. They encode idiomatic patterns, testing conventions, framework-specific best practices, and anti-patterns for every major stack — giving your harness the working knowledge of an experienced practitioner on each platform. All language and framework components resolve through the `framework-language` module (with a few specialised exceptions), so a single `--include` flag brings in the full set of skills for that stack.
@@ -91,7 +91,10 @@ Skills installed from `framework-language`:
 | `springboot-patterns` | Spring Boot auto-configuration, REST, JPA, profiles |
 | `springboot-tdd` | Test-driven development for Spring Boot |
 | `springboot-verification` | Verification loop for Spring Boot projects |
-| `jpa-patterns` | JPA entity design, relationships, JPQL, Criteria API |
+
+<Note>
+  `jpa-patterns` (JPA entity design, relationships, JPQL, Criteria API) ships in the separate `database` module (`capability:database`), not in `framework-language`. Install it explicitly if your Java project uses JPA.
+</Note>
 
 **Install:**
 
@@ -262,12 +265,7 @@ npx ecc install --include lang:perl --target claude
 
 **Ruby and Rails coding, testing, and security guidance.**
 
-Resolves through both `framework-language` and `security` modules.
-
-| Skill | What it covers |
-|-------|---------------|
-| `ruby-patterns` (via framework-language) | Ruby idioms, blocks, modules, gems |
-| `laravel-security` equivalent for Ruby | Ruby-specific security guidance |
+Resolves through both `framework-language` and `security` modules. This component pulls in the full shared `framework-language` skill set alongside all `security` module skills — the same suite installed by `capability:security`. There is no dedicated Ruby-only skill; framework-language coding standards and the security review suite apply across the Ruby stack.
 
 **Install:**
 
@@ -336,7 +334,7 @@ npx ecc install --include framework:angular --target claude
 
 ### `framework:vue`
 
-**Vue.js, Nuxt, Pinia, and Vue Router engineering guidance.**
+**Vue.js, Pinia, and Vue Router engineering guidance.**
 
 Skills installed from `framework-language`:
 
@@ -344,7 +342,6 @@ Skills installed from `framework-language`:
 |-------|---------------|
 | `vue-patterns` | Vue 3 Composition API, `<script setup>`, Pinia, Vue Router |
 | `ui-to-vue` | Converting UI designs and mockups to Vue components |
-| `nuxt4-patterns` | Nuxt 4 app router, SSR, composables |
 
 **Install:**
 
@@ -439,12 +436,7 @@ npx ecc install --include framework:quarkus --target claude
 
 **Rails 8 application guidance for MVC, Hotwire, Solid Queue/Cache/Cable, authentication, testing, and security.**
 
-Resolves through both `framework-language` and `security`.
-
-| Skill | What it covers |
-|-------|---------------|
-| `laravel-patterns` equivalent | Rails MVC, ActiveRecord, routing, Hotwire, Solid Queue |
-| Security skills | Rails-specific security hardening |
+Resolves through both `framework-language` and `security`. This component activates the full shared `framework-language` skill set alongside all `security` module skills. There is no dedicated Rails-only skill directory; the coding standards, backend patterns, and comprehensive security review skills from both modules apply across the Rails stack.
 
 **Install:**
 

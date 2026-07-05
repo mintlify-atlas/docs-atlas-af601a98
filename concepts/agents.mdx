@@ -1,7 +1,7 @@
 ---
-title: "Agent Definitions: Specialized AI Sub-Agents"
+title: "Agent Definitions: Specialized AI Sub-Agents in ECC"
 sidebarTitle: "Agents"
-description: "ECC ships 67 specialized agent definitions — code reviewers, build resolvers, security auditors, and planners — that encode expert roles for sub-agent delegation."
+description: "ECC ships 67 specialized agent definitions — build resolvers, code reviewers, security auditors, and planners — encoding expert roles for delegation."
 ---
 
 When the orchestrator agent (your main Claude session) needs to perform a deep security audit, resolve a Rust borrow-checker failure, or plan a multi-phase architecture decision, spawning a generalist is inefficient. ECC ships 67 pre-built agent definitions that encode narrow expert roles — each one scoped to a specific domain, toolset, and behaviour — so the orchestrator can delegate with confidence and recover clean, focused outputs.
@@ -40,7 +40,7 @@ Sub-agents exist to **save context** by returning summaries instead of dumping r
     Agents that manage session flow, plan feature implementation, run end-to-end tests, and optimize the agent harness itself.
   </Card>
   <Card title="AI / ML" icon="brain">
-    Agents specialized in machine learning workflows, GAN evaluation, ML pipeline review, and agent self-evaluation.
+    Agents specialized in GAN generation workflows, GAN training evaluation, and sub-agent output quality assessment.
   </Card>
   <Card title="Docs & Comms" icon="file-pen">
     Agents that keep documentation synchronized, look up API references, produce marketing content, and optimize SEO.
@@ -69,7 +69,7 @@ Invoked by `/build-fix` automatically when a build error is detected, or delegat
 | `django-build-resolver` | Django / Python dependency and migration errors |
 | `pytorch-build-resolver` | PyTorch / CUDA / dependency resolution |
 | `cpp-build-resolver` | C++ / CMake / linker errors |
-| `harmonios-app-resolver` | HarmonyOS application build issues |
+| `harmonyos-app-resolver` | HarmonyOS application build issues |
 
 ### Code Reviewers
 
@@ -158,7 +158,6 @@ Eighteen language-specific reviewers, each applying the idiomatic review criteri
 | Agent | Role |
 |---|---|
 | `agent-evaluator` | Evaluates sub-agent outputs for quality and completeness |
-| `mle-reviewer` | ML engineering review — model quality, pipeline hygiene |
 | `gan-evaluator` | Evaluates GAN model outputs and training metrics |
 | `gan-generator` | Drives GAN generation workflows |
 | `gan-planner` | Plans GAN architecture and training strategy |
@@ -176,6 +175,7 @@ Eighteen language-specific reviewers, each applying the idiomatic review criteri
 
 | Agent | Role |
 |---|---|
+| `code-reviewer` | General-purpose code quality, security, and maintainability review |
 | `code-explorer` | Fast codebase navigation and structural analysis |
 | `code-simplifier` | Identifies and simplifies unnecessarily complex code |
 | `comment-analyzer` | Reviews code comments for accuracy and completeness |

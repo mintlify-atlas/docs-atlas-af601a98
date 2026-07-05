@@ -1,10 +1,10 @@
 ---
 title: "MCP Server Configurations for AI Harnesses"
 sidebarTitle: "MCP Servers"
-description: "ECC includes 34 pre-configured MCP server definitions for GitHub, Jira, databases, browsers, memory, search, and deployments — ready to copy into your harness config."
+description: "ECC includes 33 pre-configured MCP server definitions for GitHub, Jira, databases, browsers, memory, search, and deployments — ready to copy into your harness config."
 ---
 
-Every tool description loaded by an active MCP server consumes tokens from your context window. A Claude Code session with 200k tokens and a dozen MCP servers enabled may effectively have only 70k tokens available for actual work. ECC treats this as a real engineering constraint: it ships a catalog of 34 ready-to-use MCP server definitions so you can pick the right subset for each project, copy them in, and keep everything else disabled.
+Every tool description loaded by an active MCP server consumes tokens from your context window. A Claude Code session with 200k tokens and a dozen MCP servers enabled may effectively have only 70k tokens available for actual work. ECC treats this as a real engineering constraint: it ships a catalog of 33 ready-to-use MCP server definitions so you can pick the right subset for each project, copy them in, and keep everything else disabled.
 
 ## What the MCP Catalog Provides
 
@@ -231,10 +231,10 @@ These are the exact entries from `mcp-configs/mcp-servers.json`. Copy them into 
 
 ## Disabling ECC-Bundled MCPs
 
-ECC ships `chrome-devtools` as its single default active connector. All other entries are catalog-only. If you already run your own copies of ECC-bundled MCPs, set `ECC_DISABLED_MCPS` to prevent ECC's install and sync flows from adding duplicates:
+All ECC MCP entries are catalog-only — none are enabled by default. If you already run your own copies of ECC-bundled MCPs, set `ECC_DISABLED_MCPS` to prevent ECC's install and sync flows from adding duplicates:
 
 ```bash
-export ECC_DISABLED_MCPS="chrome-devtools,context7"
+export ECC_DISABLED_MCPS="context7,github"
 ```
 
 `ECC_DISABLED_MCPS` is an ECC install/sync filter — it prevents ECC from re-adding those servers during install. It is not a live Claude Code toggle. To disable an already-loaded MCP at runtime, use `/mcp` inside Claude Code; those choices persist in `~/.claude.json`.

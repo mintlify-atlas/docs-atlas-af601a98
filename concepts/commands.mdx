@@ -1,5 +1,5 @@
 ---
-title: "Slash Commands: Quick-Entry Workflow Shims"
+title: "Slash Commands: Quick-Entry Workflow Shims for Claude Code"
 sidebarTitle: "Commands"
 description: "ECC ships 93 slash commands as legacy-compatible entry points for common workflows — code review, orchestration, session management, and build pipelines."
 ---
@@ -37,14 +37,14 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     | Command | What It Does |
     |---|---|
     | `/plan` | Restate requirements, assess risks, write step-by-step implementation plan — waits for your confirm before touching code |
-    | `/tdd` | Enforce test-driven development: scaffold interface → write failing test → implement → verify 80%+ coverage |
     | `/code-review` | Full code quality, security, and maintainability review of changed files |
     | `/build-fix` | Detect and fix build errors — delegates to the right build-resolver agent automatically |
-    | `/verify` | Run the full verification loop: build → lint → test → type-check |
     | `/quality-gate` | Quality gate check against project standards |
     | `/refactor-clean` | Remove dead code, consolidate duplicates, clean up structure |
     | `/security-scan` | Run a security-focused audit of changed code |
     | `/test-coverage` | Report test coverage and identify gaps |
+    | `/prune` | Prune stale context, dead branches, and unused references |
+    | `/feature-dev` | End-to-end feature development workflow |
   </Tab>
   <Tab title="Orchestration">
     Commands for multi-step feature development and multi-agent coordination.
@@ -57,8 +57,8 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     | `/orch-fix-defect` | Orchestrated defect resolution with root-cause analysis |
     | `/orch-refine-code` | Orchestrated code quality refinement pass |
     | `/orch-review` | Orchestrated multi-stage code review |
-    | `/orch-pipeline` | Run a customizable orchestration pipeline |
     | `/plan-prd` | Generate a Product Requirements Document from a feature description |
+    | `/plan` | Implementation plan with risk assessment — waits for confirm before touching code |
   </Tab>
   <Tab title="Multi-Agent">
     Commands that spawn and coordinate multiple specialized sub-agents.
@@ -70,8 +70,6 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     | `/multi-backend` | Backend-focused multi-model development |
     | `/multi-frontend` | Frontend-focused multi-model development |
     | `/multi-execute` | Multi-model collaborative execution |
-    | `/orchestrate` | Guide for tmux/worktree multi-agent orchestration |
-    | `/devfleet` | Orchestrate parallel Claude Code agents via DevFleet |
   </Tab>
   <Tab title="Language & Build">
     Language-specific review, test, and build-fix commands.
@@ -113,7 +111,6 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     | `/sessions` | Browse, search, and manage session history with aliases |
     | `/checkpoint` | Mark a checkpoint in the current session |
     | `/aside` | Answer a quick side question without losing current task context |
-    | `/context-budget` | Analyse context window usage — find token overhead, optimise |
   </Tab>
   <Tab title="Learning & Instincts">
     Commands for capturing reusable patterns and managing learned knowledge.
@@ -129,7 +126,6 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     | `/instinct-import` | Import instincts from a file or URL |
     | `/skill-create` | Analyse local git history → generate a reusable skill |
     | `/skill-health` | Skill portfolio health dashboard with analytics |
-    | `/rules-distill` | Scan skills, extract cross-cutting principles, distill into rules |
   </Tab>
   <Tab title="Epics & Project Ops">
     Commands for managing larger work units and project infrastructure.
@@ -156,29 +152,28 @@ Commands are **convenience shims** — the durable logic lives in skills. The `c
     |---|---|
     | `/loop-start` | Start a recurring agent loop on an interval |
     | `/loop-status` | Check status of running loops |
-    | `/claw` | Start NanoClaw v2 — persistent REPL with model routing, skill hot-load, branching, and metrics |
     | `/harness-audit` | Audit the agent harness configuration for reliability and cost |
     | `/model-route` | Route a task to the right model (Haiku / Sonnet / Opus) |
-    | `/eval` | Run the evaluation harness |
     | `/pm2` | PM2 process manager initialisation |
     | `/setup-pm` | Configure package manager (npm / pnpm / yarn / bun) |
     | `/cost-report` | Generate a cost and token-usage report |
     | `/auto-update` | Update ECC components to the latest version |
     | `/ecc-guide` | Interactive ECC setup and usage guide |
+    | `/hookify` | Create or configure hooks conversationally |
   </Tab>
 </Tabs>
 
 ## Quick Decision Guide
 
 ```
-Starting a new feature?           → /plan first, then /tdd
+Starting a new feature?           → /plan first, then /feature-dev
 Code just written?                → /code-review
 Build broken?                     → /build-fix
 Need language-specific review?    → /rust-review, /go-review, /python-review, etc.
-Need live docs?                   → /docs <library>
+Update project docs?              → /update-docs or /update-codemaps
 Session about to end?             → /save-session or /learn-eval
 Resuming next day?                → /resume-session
-Context getting heavy?            → /context-budget then /checkpoint
+Context getting heavy?            → /checkpoint
 Want to extract what you learned? → /learn-eval then /evolve
 Running repeated tasks?           → /loop-start
 ```

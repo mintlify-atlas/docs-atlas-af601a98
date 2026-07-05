@@ -17,7 +17,7 @@ Deploy ECC content into a supported AI harness target. `ecc install` resolves a 
 ```bash
 ecc install [--profile <name>] [--target <harness>] [options]
 ecc install --modules <id,id,...> --target <harness>
-ecc install --include <selector> --exclude <selector> --target <harness>
+ecc install --with <selector> --without <selector> --target <harness>
 ```
 
 When invoked without a command (i.e. `ecc typescript`), positional language names are routed to `ecc install` for legacy compatibility.
@@ -54,11 +54,11 @@ When invoked without a command (i.e. `ecc typescript`), positional language name
   | `opencode` | `~/.opencode/` |
   | `zed` | `./.zed/` |
   | `codebuddy` | `./.codebuddy/` |
+  | `joycode` | `./.joycode/` |
   | `hermes` | `~/.hermes/` |
   | `kimi` | `./.kimi/` |
   | `qwen` | `~/.qwen/` |
-  | `kiro` | project-local Kiro config directory |
-  | `trae` | project-local Trae config directory |
+  | `openclaw` | `~/.openclaw/` |
   | `antigravity` | `./.agent/` |
 
   Defaults to `claude` when `--target` is omitted.
@@ -74,31 +74,23 @@ When invoked without a command (i.e. `ecc typescript`), positional language name
   ```
 </ParamField>
 
-<ParamField query="--include" type="string">
+<ParamField query="--with" type="string">
   Include an additional user-facing component by its selector ID, such as
-  `capability:security` or `lang:python`. Repeatable (pass `--include` multiple
+  `capability:security` or `lang:python`. Repeatable (pass `--with` multiple
   times). May be combined with `--profile` or `--modules`.
 
   ```bash
-  ecc install --profile core --include capability:security --target claude
+  ecc install --profile core --with capability:security --target claude
   ```
 </ParamField>
 
-<ParamField query="--exclude" type="string">
+<ParamField query="--without" type="string">
   Exclude a user-facing component by its selector ID. Repeatable. Use to strip
   unwanted modules from an otherwise complete profile.
 
   ```bash
-  ecc install --profile full --exclude lang:perl --target claude
+  ecc install --profile full --without lang:perl --target claude
   ```
-</ParamField>
-
-<ParamField query="--with" type="string">
-  Alias for `--include` used in some legacy call sites.
-</ParamField>
-
-<ParamField query="--without" type="string">
-  Alias for `--exclude` used in some legacy call sites.
 </ParamField>
 
 <ParamField query="--skills" type="string">
@@ -115,7 +107,7 @@ When invoked without a command (i.e. `ecc typescript`), positional language name
   Install translated documentation to
   `~/.claude/docs/<locale>/` (or `./.claude/docs/<locale>/` for
   `claude-project`). Supported only on `claude` and `claude-project` targets.
-  Can be combined with `--profile` or `--include`.
+  Can be combined with `--profile` or `--modules`.
 </ParamField>
 
 <ParamField query="--config" type="string">
@@ -150,10 +142,10 @@ ecc install --profile developer --target codex
 ecc install --modules security,research-apis --target claude
 ```
 
-```bash Include / exclude selectors
+```bash With / without selectors
 ecc install --profile full \
-  --include capability:security \
-  --exclude lang:perl \
+  --with capability:security \
+  --without lang:perl \
   --target claude
 ```
 
@@ -300,7 +292,7 @@ ecc catalog show framework:nextjs
 
 <Tip>
   Pipe `ecc catalog components` through `grep` or `jq` to find the exact
-  component ID for a `--include` or `--exclude` selector before running
+  component ID for a `--with` or `--without` selector before running
   `ecc install`.
 </Tip>
 

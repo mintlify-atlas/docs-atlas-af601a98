@@ -1,7 +1,7 @@
 ---
-title: "Memory Persistence Hooks: State Across Sessions"
+title: "ECC Memory Persistence Hooks: State Across Sessions"
 sidebarTitle: "Memory Persistence"
-description: "ECC's memory-persistence hook bundle uses SessionStart, PreCompact, and PostToolUse events to load, save, and track agent state across harness restarts."
+description: "ECC memory-persistence hooks use SessionStart, PreCompact, PostToolUse, and Stop to load, save, and track state across session restarts and compactions."
 ---
 
 ECC's memory-persistence hooks form a lifecycle contract that keeps agent context coherent across session restarts and context compactions. Rather than starting each session cold, the `session:start` hook loads a bounded snapshot of prior state — active work items, recent decisions, session metadata — while `pre:compact` saves a fresh snapshot before the harness truncates history. This design prevents context loss without flooding the context window.
